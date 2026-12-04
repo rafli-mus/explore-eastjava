@@ -142,7 +142,7 @@ if (orderForm) {
         out('per').textContent = rupiah(price);
         out('base').textContent = rupiah(price * people);
         out('addons').innerHTML = rows.join('');
-        out('total').textContent = bulat(total);
+        out('total').textContent = rupiah(total);
         out('dp').textContent = rupiah(Math.ceil(total * dpPercent / 100));
         out('date').textContent = date.value
             ? new Date(date.value + 'T00:00').toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })

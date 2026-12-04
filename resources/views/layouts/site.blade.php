@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="Paket wisata Banyuwangi: Kawah Ijen, Pulau Merah, Teluk Hijau, Alas Purwo, Baluran, sampai wisata tersembunyi. Bisa tambah ekstensi Bromo.">
     <title>@yield('title', 'Paket Wisata Banyuwangi') · {{ config('wisata.name') }}</title>
+    <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=plus-jakarta-sans:400,500,600,700,800|outfit:500,600,700,800&display=swap" rel="stylesheet">
     @stack('head')

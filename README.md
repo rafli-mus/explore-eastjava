@@ -1,3 +1,5 @@
+<p align="center"><img src="public/images/logo.png" alt="Logo Explore EastJava" width="240"></p>
+
 # Explore EastJava
 
 Website paket wisata **Banyuwangi dan sekitarnya** (Kawah Ijen, Baluran, Pulau Merah, Teluk Hijau, Alas Purwo, Menjangan, sampai air terjun dan desa wisata kecil), dengan **Bromo, Tumpak Sewu, dan Madakaripura sebagai add-on**.

@@ -1,0 +1,48 @@
+<?php
+
+namespace App\Providers;
+
+use App\Models\Message;
+use App\Models\Order;
+use App\Models\Payment;
+use App\Models\User;
+use Carbon\Carbon;
+use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\View;
+use Illuminate\Support\ServiceProvider;
+
+class AppServiceProvider extends ServiceProvider
+{
+    /**
+     * Register any application services.
+     */
+    public function register(): void
+    {
+        //
+    }
+
+    /**
+     * Bootstrap any application services.
+     */
+    public function boot(): void
+    {
+        // Nama hari/bulan pakai bahasa Indonesia, contoh: Jumat, 4 Desember 2026.
+        Carbon::setLocale(config('app.locale'));
+
+        // Hak akses: hanya admin yang boleh kelola master data dan verifikasi pembayaran.
+        // Dipakai di route: ->middleware('can:admin'), di Blade: @can('admin').
+        Gate::define('admin', fn (User $user): bool => $user->isAdmin());
+
+        // Angka badge di sidebar panel (jumlah yang perlu ditindaklanjuti).
+        View::composer('layouts.panel', function ($view) {
+            $user = auth()->user();
+            $view->with('badges', $user?->isAdmin()
+                ? ['payments' => Payment::where('status', Payment::STATUS_PENDING)->count(), 'messages' => Message::whereNull('read_at')->count()]
+                : ['unpaid' => $user ? $user->orders()->where('status', Order::STATUS_PENDING)->count() : 0]);
+        });
+
+        // Format uang di Blade: @rupiah($package->price) => Rp 150.000
+        Blade::directive('rupiah', fn (string $expression): string => "<?php echo 'Rp '.number_format((int) ($expression), 0, ',', '.'); ?>");
+    }
+}

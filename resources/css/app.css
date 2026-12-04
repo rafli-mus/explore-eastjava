@@ -1,0 +1,193 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+
+@theme {
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Outfit', ui-sans-serif, system-ui, sans-serif;
+
+    /* Warna utama: toska kawah Ijen / laut Banyuwangi */
+    --color-brand-50: #effcf9;
+    --color-brand-100: #c9f5ec;
+    --color-brand-200: #94e9da;
+    --color-brand-300: #57d5c2;
+    --color-brand-400: #29b9a7;
+    --color-brand-500: #129c8d;
+    --color-brand-600: #0b7d73;
+    --color-brand-700: #0d645d;
+    --color-brand-800: #0f504b;
+    --color-brand-900: #11423f;
+    --color-brand-950: #032625;
+
+    /* Aksen: jingga matahari terbit */
+    --color-sun: #f6a63a;
+    --color-sun-600: #e08a17;
+
+    /* Latar krem lembut */
+    --color-sand: #faf7f1;
+
+    --animate-fade-up: fade-up 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+    --animate-float: float 6s ease-in-out infinite;
+    --animate-pulse-dot: pulse-dot 2s ease-in-out infinite;
+    --animate-toast: toast-in 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+    --animate-ken-burns: ken-burns 18s ease-out both;
+    --animate-marquee: marquee 45s linear infinite;
+
+    @keyframes marquee {
+        to { transform: translateX(-50%); }
+    }
+    @keyframes fade-up {
+        from { opacity: 0; transform: translateY(16px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes float {
+        0%, 100% { transform: translateY(0) rotate(-1deg); }
+        50% { transform: translateY(-10px) rotate(1deg); }
+    }
+    @keyframes pulse-dot {
+        0%, 100% { box-shadow: 0 0 0 0 rgb(246 166 58 / 0.6); }
+        50% { box-shadow: 0 0 0 6px rgb(246 166 58 / 0); }
+    }
+    @keyframes toast-in {
+        from { opacity: 0; transform: translateY(-8px) scale(0.98); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes ken-burns {
+        from { transform: scale(1.12); }
+        to { transform: scale(1); }
+    }
+}
+
+/* Latar gelap toska dengan cahaya matahari (dipakai di sidebar & halaman login) */
+@utility bg-ocean {
+    background-color: var(--color-brand-950);
+    background-image:
+        radial-gradient(ellipse 60% 50% at 85% 0%, rgb(246 166 58 / 0.18), transparent 70%),
+        radial-gradient(ellipse 50% 60% at 0% 100%, rgb(18 156 141 / 0.35), transparent 70%);
+}
+
+@utility bg-dots {
+    background-image: radial-gradient(rgb(15 23 42 / 0.08) 1px, transparent 1px);
+    background-size: 18px 18px;
+}
+
+@utility text-gradient {
+    background: linear-gradient(90deg, var(--color-sun), #ffd79a);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+/* Gradasi gelap di atas foto supaya teks putih terbaca */
+@utility photo-shade {
+    background: linear-gradient(to top, rgb(3 38 37 / 0.85), rgb(3 38 37 / 0.15) 55%, transparent);
+}
+
+/* Elemen yang muncul saat di-scroll (diaktifkan oleh app.js) */
+.reveal {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: var(--delay, 0ms);
+}
+.reveal.is-visible {
+    opacity: 1;
+    transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+    .reveal { opacity: 1; transform: none; transition: none; }
+}
+
+@layer components {
+    .container-site {
+        @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+    }
+    .page-title {
+        @apply font-display text-2xl font-semibold tracking-tight text-slate-900;
+    }
+    .section-eyebrow {
+        @apply inline-flex items-center gap-2 text-xs font-bold tracking-[0.18em] text-brand-600 uppercase;
+    }
+    .section-title {
+        @apply mt-2 font-display text-3xl font-semibold tracking-tight text-slate-900 md:text-[2.75rem] md:leading-tight;
+    }
+    .card {
+        @apply rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgb(15_23_42/0.04),0_8px_24px_-12px_rgb(15_23_42/0.08)];
+    }
+    .card-hover {
+        @apply transition duration-300 hover:-translate-y-1 hover:border-brand-200 hover:shadow-[0_20px_40px_-20px_rgb(6_156_75/0.35)];
+    }
+    .label {
+        @apply mb-1.5 block text-sm font-medium text-slate-700;
+    }
+    .input {
+        @apply block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-xs transition placeholder:text-slate-400 hover:border-slate-400 focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15 focus:outline-none;
+    }
+    .input-error {
+        @apply border-rose-400 focus:border-rose-500 focus:ring-rose-500/15;
+    }
+    .error-text {
+        @apply mt-1.5 text-sm text-rose-600;
+    }
+    .btn {
+        @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold whitespace-nowrap transition duration-200 focus:ring-4 focus:outline-none active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
+    }
+    .btn-primary {
+        @apply bg-brand-600 text-white shadow-sm shadow-brand-900/20 hover:bg-brand-700 focus:ring-brand-500/30;
+    }
+    .btn-sun {
+        @apply bg-sun text-brand-950 shadow-sm shadow-sun/30 hover:bg-sun-600 focus:ring-sun/40;
+    }
+    .btn-dark {
+        @apply bg-slate-900 text-white hover:bg-slate-800 focus:ring-slate-500/30;
+    }
+    .btn-secondary {
+        @apply border border-slate-300 bg-white text-slate-700 hover:border-slate-400 hover:bg-slate-50 focus:ring-slate-300/40;
+    }
+    .btn-ghost-light {
+        @apply border border-white/25 text-white hover:bg-white/10 focus:ring-white/20;
+    }
+    .btn-danger {
+        @apply bg-rose-600 text-white hover:bg-rose-700 focus:ring-rose-500/30;
+    }
+    .btn-sm {
+        @apply rounded-lg px-3 py-1.5 text-xs;
+    }
+    .btn-lg {
+        @apply px-6 py-3.5 text-base;
+    }
+    .table-base {
+        @apply min-w-full divide-y divide-slate-200 text-sm;
+    }
+    .table-base th {
+        @apply bg-slate-50/80 px-4 py-3 text-left text-[11px] font-bold tracking-wider text-slate-500 uppercase;
+    }
+    .table-base td {
+        @apply px-4 py-3.5 align-middle text-slate-700;
+    }
+    .nav-group {
+        @apply mt-6 mb-2 px-3 text-[10px] font-bold tracking-[0.2em] text-brand-100/40 uppercase;
+    }
+    .nav-link {
+        @apply relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-brand-100/75 transition hover:bg-white/[0.07] hover:text-white;
+    }
+    .nav-link-active {
+        @apply bg-white/10 text-white before:absolute before:top-2 before:bottom-2 before:-left-4 before:w-1 before:rounded-r-full before:bg-sun;
+    }
+    .chip {
+        @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold;
+    }
+    .stars {
+        @apply inline-flex items-center gap-0.5 text-amber-400;
+    }
+}
+
+/* Tampilan cetak (nota & laporan) */
+@media print {
+    .no-print { display: none !important; }
+    body { background: #fff !important; }
+    .card { box-shadow: none !important; }
+}

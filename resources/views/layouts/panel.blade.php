@@ -30,7 +30,6 @@
             ['admin.categories.index', 'admin.categories.*', 'Kategori', 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', null],
             ['admin.accommodations.index', 'admin.accommodations.*', 'Penginapan', 'M3 20V8l9-5 9 5v12M9 20v-6h6v6', null],
             ['admin.addons.index', 'admin.addons.*', 'Add-on', 'M12 5v14M5 12h14', null],
-            ['admin.vehicles.index', 'admin.vehicles.*', 'Armada Sewa', 'M5 17h14M6 17v2m12-2v2M4 13l2-6h12l2 6v4H4z', null],
             ['admin.users.index', 'admin.users.*', 'Pengguna', 'M16 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm13 9v-1a4 4 0 0 0-3-3.9M16 4.1a3 3 0 0 1 0 5.8', null],
         ],
         'Laporan' => [
@@ -60,9 +59,8 @@
         <div class="bg-ocean absolute inset-0 opacity-50"></div>
         <div class="relative flex min-h-full flex-col p-4">
             <div class="flex items-center justify-between px-2 pt-2">
-                <a href="{{ route('home') }}" class="flex items-center gap-2.5">
-                    @include('partials.logo')
-                    <span class="font-display text-xl font-semibold text-white">{{ config('wisata.name') }}</span>
+                <a href="{{ route('home') }}" aria-label="Beranda {{ config('wisata.name') }}">
+                    @include('partials.brand', ['light' => true, 'size' => 'h-7'])
                 </a>
                 <button type="button" data-toggle="#sidebar" class="rounded-lg p-1.5 text-brand-100 hover:bg-white/10 lg:hidden" aria-label="Tutup menu">
                     <svg class="size-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></svg>

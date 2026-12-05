@@ -5,8 +5,8 @@
 @section('content')
     @include('partials.page-hero', [
         'eyebrow' => 'Penginapan Mitra',
-        'title' => 'Tempat istirahat <span class="text-brand-600">di setiap sudut Banyuwangi.</span>',
-        'subtitle' => 'Dari homestay rumah adat Osing sampai resort tepi pantai. Harga per malam adalah estimasi dan sudah termasuk di paket yang memakainya.',
+        'title' => 'Tempat istirahat <span class="text-brand-600">dekat titik awal trip.</span>',
+        'subtitle' => 'Dari homestay di bibir kaldera Bromo sampai kamp selancar G-Land. Harga per malam adalah estimasi dan sudah termasuk di paket yang memakainya.',
     ])
 
     <section class="container-site">
@@ -67,6 +67,5 @@
                 <div class="card col-span-full rounded-3xl p-12 text-center text-slate-500">Tidak ada penginapan yang cocok.</div>
             @endforelse
         </div>
-        <div class="mt-10">{{ $accommodations->links() }}</div>
     </section>
 @endsection

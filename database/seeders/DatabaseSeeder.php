@@ -5,7 +5,6 @@ namespace Database\Seeders;
 use App\Models\Accommodation;
 use App\Models\Article;
 use App\Models\Message;
-use App\Models\Vehicle;
 use App\Models\Addon;
 use App\Models\Category;
 use App\Models\Destination;
@@ -20,8 +19,9 @@ use Illuminate\Support\Str;
 
 /**
  * Data contoh untuk demo Explore EastJava:
- * kategori + 50an destinasi Banyuwangi (dan Bromo sebagai tambahan), penginapan, paket wisata,
- * add-on, akun admin & wisatawan, serta riwayat pesanan ±6 bulan (untuk grafik & laporan).
+ * kategori + ±50 destinasi WISATA ALAM Jawa Timur (Bromo, Ijen, Semeru, Malang, Pacitan, Madura, dll),
+ * penginapan, paket wisata, add-on, akun admin & wisatawan, serta riwayat pesanan ±6 bulan
+ * (untuk grafik & laporan). Pesanan, akun, dan ulasan adalah DATA CONTOH untuk demo.
  *
  * Catatan: harga adalah ESTIMASI hasil riset situs travel (2025–2026), bukan harga resmi.
  */
@@ -39,8 +39,8 @@ class DatabaseSeeder extends Seeder
         $packages = $this->seedPackages($acc);
         $addons = $this->seedAddons();
         $admin = $this->seedUsersAndOrders($packages, $addons);
-        $this->seedVehicles();
         $this->seedArticles($admin);
+        $this->seedGallery();
         $this->seedMessages();
     }
 
@@ -51,15 +51,13 @@ class DatabaseSeeder extends Seeder
         $credits = json_decode((string) @file_get_contents(database_path('data/photo-credits.json')), true) ?: [];
 
         $descriptions = [
-            'Gunung & Kawah' => 'Gunung api, kawah, dan titik sunrise terbaik.',
-            'Pantai' => 'Pantai pasir putih, ombak selancar, sampai teluk tersembunyi.',
-            'Pulau & Bawah Laut' => 'Snorkeling, diving, dan pulau-pulau kecil di Selat Bali.',
-            'Air Terjun' => 'Air terjun di lereng Ijen dan Raung.',
-            'Hutan & Taman Nasional' => 'Hutan tropis, savana, dan konservasi satwa.',
-            'Budaya & Desa Wisata' => 'Budaya Osing, tari Gandrung, dan desa wisata.',
-            'Agrowisata & Kopi' => 'Kebun kopi, cengkeh, dan agrowisata.',
-            'Religi & Sejarah' => 'Pura, masjid, klenteng, dan situs sejarah Blambangan.',
-            'Kota & Rekreasi' => 'Taman kota dan wisata rekreasi keluarga.',
+            'Gunung & Kawah' => 'Gunung api, kawah, dan titik sunrise: Bromo, Ijen, Raung.',
+            'Danau & Telaga' => 'Danau pegunungan yang sejuk, dari Ranu Kumbolo sampai Sarangan.',
+            'Air Terjun' => 'Air terjun di lereng Semeru, Arjuno, Wilis, dan Ijen.',
+            'Pantai' => 'Pantai selatan berkarang, teluk tersembunyi, dan ombak selancar.',
+            'Pulau & Snorkeling' => 'Pulau kecil dan spot snorkeling di Madura, Probolinggo, dan Banyuwangi.',
+            'Savana & Taman Nasional' => 'Savana, hutan, dan kawasan konservasi satwa.',
+            'Goa' => 'Goa kapur di pegunungan karst Pacitan.',
         ];
 
         Storage::disk('public')->deleteDirectory('destinasi');
@@ -85,7 +83,7 @@ class DatabaseSeeder extends Seeder
                 'name' => $row['name'],
                 'slug' => $slug,
                 'kecamatan' => $row['kecamatan'],
-                'kabupaten' => $row['kabupaten'] ?? 'Banyuwangi',
+                'kabupaten' => $row['kabupaten'],
                 'description' => $row['description'],
                 'ticket_price' => $row['ticket'],
                 'opening_hours' => $row['hours'],
@@ -95,39 +93,63 @@ class DatabaseSeeder extends Seeder
                 'photo_credit' => $credit ? "{$credit['author']} ({$credit['license']}) via Wikimedia Commons" : null,
                 'photo_source' => $credit['source'] ?? null,
                 'is_hidden_gem' => $row['hidden'],
-                'is_addon' => $row['addon'] ?? false,
+                'is_addon' => false,
                 'is_active' => true,
             ]);
         }
     }
 
     // ================= Penginapan =================
-    /** @return array<string, Accommodation> */
+    /**
+     * Nama penginapan sengaja generik (bukan nama hotel asli) supaya tidak terkesan
+     * bermitra resmi dengan hotel tertentu. Harga = estimasi pasar per malam.
+     *
+     * @return array<string, Accommodation>
+     */
     private function seedAccommodations(): array
     {
         $rows = [
-            ['Ketapang Indah Hotel', 'resort', 4, 'Kalipuro', 500000, 'Kolam renang, Restoran, Pantai pribadi, Wi-Fi, Parkir', 'Resort tepi Selat Bali dengan pemandangan Pulau Bali, dekat Pelabuhan Ketapang.'],
-            ['Aston Banyuwangi Hotel', 'hotel', 4, 'Banyuwangi', 450000, 'Kolam renang, Restoran, Gym, Wi-Fi, AC', 'Hotel bintang 4 di pusat kota, cocok sebagai basecamp ke Ijen dan pantai.'],
-            ['El Royale Hotel Banyuwangi', 'hotel', 4, 'Banyuwangi', 420000, 'Kolam renang, Restoran, Wi-Fi, AC', 'Hotel modern dekat Taman Blambangan dan pusat kuliner.'],
-            ['Dialoog Banyuwangi', 'hotel', 4, 'Kalipuro', 650000, 'Kolam renang infinity, Restoran, Wi-Fi, Pantai', 'Hotel butik tepi pantai dengan konsep kreatif dan sunrise menghadap Bali.'],
-            ['Jiwa Jawa Resort Ijen', 'resort', 4, 'Licin', 900000, 'Restoran, Wi-Fi, Taman, Air panas', 'Resort di kaki Ijen, paling dekat untuk pendakian blue fire tengah malam.'],
-            ['Homestay Tamansari Ijen', 'homestay', null, 'Licin', 200000, 'Sarapan, Air panas, Parkir', 'Homestay warga Desa Tamansari, 30 menit ke Paltuding (pos pendakian Ijen).'],
-            ['Homestay Osing Kemiren', 'homestay', null, 'Glagah', 175000, 'Sarapan khas Osing, Wi-Fi, Parkir', 'Menginap di rumah adat Osing, bisa ikut ngopi bareng warga Kemiren.'],
-            ['Pulau Merah Homestay', 'homestay', null, 'Pesanggaran', 250000, 'Sarapan, Kipas angin, Dekat pantai', 'Homestay sederhana 3 menit jalan kaki ke Pantai Pulau Merah.'],
-            ['Pulau Merah Beach Villa', 'villa', null, 'Pesanggaran', 800000, 'Kolam renang, Dapur, AC, Wi-Fi', 'Villa tepi pantai untuk keluarga atau rombongan kecil.'],
-            ['G-Land Surf Camp', 'surf camp', null, 'Tegaldlimo', 1200000, 'Makan 3x, Listrik genset, Sewa papan selancar', 'Kamp selancar di dalam Alas Purwo, menghadap ombak kelas dunia Plengkung.'],
-            ['Wisma Sukamade', 'guesthouse', null, 'Pesanggaran', 300000, 'Makan, Kipas angin, Pemandu ranger', 'Penginapan sederhana dekat pantai pendaratan penyu Sukamade (Meru Betiri).'],
-            ['Margo Utomo Agro Resort', 'resort', 3, 'Kalibaru', 550000, 'Kolam renang, Restoran, Kebun', 'Resort agro di Kalibaru di tengah kebun kopi dan cengkeh.'],
-            ['Homestay AC Kota Banyuwangi', 'homestay', null, 'Banyuwangi', 250000, 'AC, Wi-Fi, Sarapan, Parkir', 'Homestay ber-AC di tengah kota, dekat kuliner dan titik jemput open trip.'],
-            ['Bangsring Beach Guesthouse', 'guesthouse', null, 'Wongsorejo', 275000, 'Sarapan, AC, Dekat dermaga', 'Guesthouse dekat dermaga Bangsring Underwater, praktis untuk snorkeling pagi.'],
-            ['Cemara Indah Hotel Bromo', 'hotel', 2, 'Sukapura', 600000, 'Restoran, Air panas, Pemandangan kaldera', 'Hotel di Cemoro Lawang, bibir kaldera Bromo (untuk ekstensi Bromo).'],
+            ['Penginapan Cemoro Lawang', 'hotel', 2, 'Sukapura', 'Probolinggo', 550000, 'Air panas, Restoran, Pemandangan kaldera', 'Penginapan di bibir kaldera Bromo, 10 menit ke titik jip menuju Penanjakan.'],
+            ['Homestay Ranu Pani', 'homestay', null, 'Senduro', 'Lumajang', 200000, 'Selimut tebal, Air panas, Sarapan', 'Rumah warga Desa Ranu Pani, basecamp pendakian Semeru ke Ranu Kumbolo.'],
+            ['Villa Kota Batu', 'villa', null, 'Batu', 'Batu', 650000, 'Dapur, Air panas, Wi-Fi, Parkir', 'Villa sejuk di Batu untuk rombongan, dekat Coban Rondo dan jalur ke pantai Malang selatan.'],
+            ['Homestay Pronojiwo', 'homestay', null, 'Pronojiwo', 'Lumajang', 225000, 'Sarapan, Air panas, Parkir', 'Homestay dekat pintu masuk Tumpak Sewu, praktis untuk turun ke dasar air terjun pagi hari.'],
+            ['Penginapan Sarangan', 'hotel', 2, 'Plaosan', 'Magetan', 375000, 'Air panas, Restoran, Pemandangan telaga', 'Penginapan di tepi Telaga Sarangan, kaki Gunung Lawu.'],
+            ['Homestay Pantai Pacitan', 'homestay', null, 'Donorojo', 'Pacitan', 250000, 'Sarapan, Kipas angin, Parkir', 'Homestay di jalur pantai selatan Pacitan, dekat Klayar, Srau, dan Gua Tabuhan.'],
+            ['Penginapan Kota Sumenep', 'hotel', 2, 'Kota Sumenep', 'Sumenep', 325000, 'AC, Sarapan, Wi-Fi', 'Penginapan di kota Sumenep sebelum menyeberang ke Gili Labak.'],
+            ['Homestay Kaki Ijen', 'homestay', null, 'Licin', 'Banyuwangi', 225000, 'Sarapan, Air panas, Parkir', 'Homestay di lereng Ijen, ±30 menit ke Paltuding (pos pendakian).'],
+            ['Hotel Kota Banyuwangi', 'hotel', 3, 'Banyuwangi', 'Banyuwangi', 400000, 'Kolam renang, Restoran, AC, Wi-Fi', 'Hotel di pusat kota Banyuwangi, titik jemput open trip Ijen.'],
+            ['Homestay Pulau Merah', 'homestay', null, 'Pesanggaran', 'Banyuwangi', 250000, 'Sarapan, Kipas angin, Dekat pantai', 'Homestay sederhana beberapa menit jalan kaki ke Pantai Pulau Merah.'],
+            ['Surf Camp Plengkung', 'surf camp', null, 'Tegaldlimo', 'Banyuwangi', 1100000, 'Makan 3x, Listrik genset, Sewa papan', 'Kamp selancar di dalam TN Alas Purwo, menghadap ombak Plengkung (G-Land).'],
+            ['Wisma Sukamade', 'guesthouse', null, 'Pesanggaran', 'Banyuwangi', 300000, 'Makan, Kipas angin, Pemandu ranger', 'Penginapan sederhana dekat pantai pendaratan penyu Sukamade (TN Meru Betiri).'],
+            ['Guesthouse Situbondo', 'guesthouse', null, 'Bungatan', 'Situbondo', 300000, 'AC, Sarapan, Dekat pantai', 'Guesthouse dekat Pantai Pasir Putih, transit antara Baluran dan Bromo.'],
         ];
 
+        // Foto penginapan = foto destinasi terdekat (bukan foto bangunan), disebut jelas di deskripsi.
+        $nearby = [
+            'Penginapan Cemoro Lawang' => 'Gunung Bromo & Lautan Pasir', 'Homestay Ranu Pani' => 'Ranu Pani',
+            'Villa Kota Batu' => 'Coban Rondo', 'Homestay Pronojiwo' => 'Air Terjun Kapas Biru',
+            'Penginapan Sarangan' => 'Telaga Sarangan', 'Homestay Pantai Pacitan' => 'Pantai Srau',
+            'Penginapan Kota Sumenep' => 'Pantai Lombang', 'Homestay Kaki Ijen' => 'Kawah Ijen',
+            'Hotel Kota Banyuwangi' => 'Pantai Watu Dodol', 'Homestay Pulau Merah' => 'Pantai Pulau Merah',
+            'Surf Camp Plengkung' => 'Pantai Plengkung (G-Land)', 'Wisma Sukamade' => 'Pantai Sukamade (Konservasi Penyu)',
+            'Guesthouse Situbondo' => 'Pantai Pasir Putih Situbondo',
+        ];
+        Storage::disk('public')->deleteDirectory('penginapan');
+
         $result = [];
-        foreach ($rows as [$name, $type, $stars, $kec, $price, $fac, $desc]) {
+        foreach ($rows as [$name, $type, $stars, $kec, $kab, $price, $fac, $desc]) {
+            $slug = Str::slug($name);
+            $photo = null;
+            $near = $this->dest[$nearby[$name] ?? ''] ?? null;
+            if ($near?->photo) {
+                $photo = "penginapan/{$slug}.jpg";
+                Storage::disk('public')->copy($near->photo, $photo);
+                $desc .= " (Foto: suasana {$near->name} di dekat penginapan, bukan foto bangunannya.)";
+            }
+
             $result[$name] = Accommodation::create([
-                'name' => $name, 'slug' => Str::slug($name), 'type' => $type, 'stars' => $stars,
-                'kecamatan' => $kec, 'kabupaten' => $kec === 'Sukapura' ? 'Probolinggo' : 'Banyuwangi',
+                'name' => $name, 'slug' => $slug, 'type' => $type, 'stars' => $stars,
+                'kecamatan' => $kec, 'kabupaten' => $kab, 'photo' => $photo,
                 'price_per_night' => $price, 'facilities' => $fac, 'description' => $desc, 'is_active' => true,
             ]);
         }
@@ -140,251 +162,372 @@ class DatabaseSeeder extends Seeder
     private function seedPackages(array $acc): array
     {
         $umum = "Transport AC selama tur\nDriver + BBM + parkir\nTiket masuk semua destinasi\nAir mineral";
-        $pemandu = "\nPemandu lokal berlisensi";
+        $pemandu = "\nPemandu lokal";
+        $jip = "\nJip 4x4 kawasan Bromo";
 
         $paket = [
+            // ---------- Bromo ----------
+            [
+                'name' => 'Bromo Sunrise dari Malang', 'acc' => null, 'days' => 1, 'nights' => 0, 'price' => 425000, 'featured' => true,
+                'summary' => 'Midnight trip: sunrise Penanjakan, kawah Bromo, Pasir Berbisik, dan Bukit Teletubbies.',
+                'description' => 'Dijemput tengah malam di Malang/Batu, pindah ke jip 4x4 di Tumpang, lalu mengejar sunrise di Penanjakan. Setelah itu turun ke lautan pasir, naik ke bibir kawah Bromo, dan berkeliling savana Bukit Teletubbies.',
+                'includes' => $umum.$jip."\nTiket kawasan TN Bromo Tengger Semeru",
+                'excludes' => "Sewa kuda di lautan pasir\nMakan\nTip driver",
+                'meeting' => 'Hotel/stasiun di Malang atau Batu',
+                'dest' => [1 => ['Penanjakan 1 (Sunrise Point)', 'Gunung Bromo & Lautan Pasir', 'Pasir Berbisik', 'Bukit Teletubbies Bromo']],
+                'it' => [[1, 'Sunrise Bromo', ['00.30 Penjemputan di Malang/Batu', '02.30 Ganti jip di Tumpang', '04.30 Sunrise Penanjakan', '07.00 Kawah Bromo', 'Pasir Berbisik & Bukit Teletubbies', '12.00 Kembali ke Malang']]],
+            ],
+            [
+                'name' => 'Bromo & Madakaripura 2D1N dari Surabaya', 'acc' => 'Penginapan Cemoro Lawang', 'days' => 2, 'nights' => 1, 'price' => 1150000, 'featured' => false,
+                'summary' => 'Menginap di bibir kaldera, sunrise Bromo, lalu air terjun tirai Madakaripura.',
+                'description' => 'Lebih santai daripada midnight trip: tiba sore di Cemoro Lawang dan tidur cukup, sunrise Bromo keesokan paginya, lalu mampir Air Terjun Madakaripura sebelum diantar kembali ke Surabaya.',
+                'includes' => $umum.$jip.$pemandu."\n1 malam penginapan Cemoro Lawang\nSarapan",
+                'excludes' => "Ojek Madakaripura\nMakan siang & malam",
+                'meeting' => 'Bandara Juanda / Stasiun Surabaya Gubeng',
+                'dest' => [1 => ['Air Terjun Madakaripura'], 2 => ['Penanjakan 1 (Sunrise Point)', 'Gunung Bromo & Lautan Pasir', 'Bukit Teletubbies Bromo']],
+                'it' => [[1, 'Surabaya – Bromo', ['Penjemputan di Surabaya', 'Air Terjun Madakaripura', 'Check-in Cemoro Lawang']], [2, 'Sunrise Bromo', ['03.30 Jip ke Penanjakan', 'Kawah Bromo', 'Bukit Teletubbies', 'Antar ke Surabaya']]],
+            ],
+
+            // ---------- Ijen (slug dipertahankan: punya foto sampul khusus) ----------
             [
                 'name' => 'Ijen Blue Fire Midnight Trip', 'acc' => null, 'days' => 1, 'nights' => 0, 'price' => 450000, 'featured' => true,
                 'summary' => 'Berangkat tengah malam, lihat api biru dan sunrise di kawah Ijen.',
-                'description' => 'Paket favorit wisatawan: dijemput dari hotel di kota Banyuwangi sekitar pukul 00.00, mendaki 3 km dari Paltuding, menyaksikan fenomena blue fire yang hanya ada di dua tempat di dunia, lalu menikmati sunrise dan danau kawah toska.',
-                'includes' => $umum.$pemandu."\nMasker gas\nSenter kepala\nSnack + teh hangat",
-                'excludes' => "Ojek/troli Ijen (opsional)\nMakan siang\nTip pemandu",
+                'description' => 'Dijemput dari hotel di kota Banyuwangi sekitar pukul 00.00, mendaki ±3 km dari Paltuding, menyaksikan api biru (blue fire) di dasar kawah, lalu menikmati sunrise dan danau kawah berwarna toska.',
+                'includes' => $umum.$pemandu."\nMasker gas\nSenter kepala",
+                'excludes' => "Ojek/troli Ijen (opsional)\nMakan\nTip pemandu",
                 'meeting' => 'Hotel di kota Banyuwangi',
                 'dest' => [1 => ['Kawah Ijen']],
-                'it' => [[1, 'Blue Fire & Sunrise Ijen', ['00.00 Penjemputan di hotel', '01.30 Tiba di Paltuding, mulai pendakian', '03.30 Turun ke kawah melihat blue fire', '05.30 Sunrise di bibir kawah', '09.00 Kembali ke hotel']]],
+                'it' => [[1, 'Blue Fire & Sunrise Ijen', ['00.00 Penjemputan di hotel', '01.30 Tiba di Paltuding, mulai pendakian', '03.30 Blue fire (jika jalur ke dasar kawah dibuka)', '05.30 Sunrise di bibir kawah', '09.00 Kembali ke hotel']]],
             ],
             [
-                'name' => 'Ijen, Djawatan & Kampung Osing 2D1N', 'acc' => 'Homestay Osing Kemiren', 'days' => 2, 'nights' => 1, 'price' => 1150000, 'featured' => true,
-                'summary' => 'Kombinasi Ijen, hutan trembesi De Djawatan, dan budaya Osing.',
-                'description' => 'Rasakan tiga wajah Banyuwangi dalam dua hari: kawah Ijen, hutan trembesi raksasa De Djawatan yang mirip latar film fantasi, dan menginap di rumah adat Desa Kemiren sambil belajar budaya Osing.',
-                'includes' => $umum.$pemandu."\n1 malam homestay Osing\nSarapan & makan malam khas Osing\nMasker gas Ijen",
-                'excludes' => "Tiket pesawat/kereta\nPengeluaran pribadi",
-                'meeting' => 'Stasiun Ketapang / Bandara Banyuwangi',
-                'dest' => [1 => ['De Djawatan', 'Desa Adat Osing Kemiren', 'Taman Gandrung Terakota'], 2 => ['Kawah Ijen', 'Air Terjun Jagir']],
-                'it' => [[1, 'Djawatan & Budaya Osing', ['Penjemputan', 'Foto di hutan trembesi De Djawatan', 'Sore di Gandrung Terakota', 'Malam: kopi & kuliner Osing di Kemiren']], [2, 'Ijen & Air Terjun', ['00.30 Berangkat ke Ijen', 'Blue fire & sunrise', 'Siang mampir Air Terjun Jagir', 'Pengantaran']]],
+                'name' => 'Ijen, Kawah Wurung & Baluran 2D1N', 'acc' => 'Homestay Kaki Ijen', 'days' => 2, 'nights' => 1, 'price' => 1250000, 'featured' => true,
+                'summary' => 'Bukit savana Kawah Wurung, blue fire Ijen, lalu safari savana Baluran.',
+                'description' => 'Tiga lanskap berbeda dalam dua hari: savana hijau Kawah Wurung di Bondowoso, kawah Ijen saat dini hari, dan Savana Bekol di Taman Nasional Baluran.',
+                'includes' => $umum.$pemandu."\n1 malam homestay\nSarapan\nMasker gas & senter",
+                'excludes' => "Makan siang & malam\nOjek Ijen",
+                'meeting' => 'Kota Banyuwangi / Stasiun Ketapang',
+                'dest' => [1 => ['Kawah Wurung'], 2 => ['Kawah Ijen', 'Taman Nasional Baluran (Savana Bekol)', 'Pantai Bama']],
+                'it' => [[1, 'Savana Kawah Wurung', ['Penjemputan siang', 'Sore di Kawah Wurung', 'Istirahat di homestay']], [2, 'Ijen & Baluran', ['00.30 Ke Paltuding', 'Blue fire & sunrise', 'Siang ke Baluran', 'Pantai Bama', 'Pengantaran']]],
+            ],
+
+            // ---------- Overland ----------
+            [
+                'name' => 'Overland Bromo–Ijen 3D2N', 'acc' => 'Penginapan Cemoro Lawang', 'days' => 3, 'nights' => 2, 'price' => 2250000, 'featured' => true,
+                'summary' => 'Rute klasik Jawa Timur: jemput di Surabaya, sunrise Bromo, blue fire Ijen, selesai di Ketapang.',
+                'description' => 'Rute satu arah paling populer: dari Surabaya ke Bromo, menginap di bibir kaldera, sunrise Penanjakan, lalu perjalanan ke Banyuwangi untuk mendaki Ijen. Selesai di Pelabuhan Ketapang, siap menyeberang ke Bali.',
+                'includes' => $umum.$jip.$pemandu."\n1 malam Cemoro Lawang + 1 malam Banyuwangi\nSarapan\nMasker gas Ijen",
+                'excludes' => "Tiket pesawat/kereta\nMakan siang & malam\nTiket ferry ke Bali",
+                'meeting' => 'Bandara Juanda / Stasiun Surabaya Gubeng',
+                'dest' => [1 => ['Air Terjun Madakaripura'], 2 => ['Penanjakan 1 (Sunrise Point)', 'Gunung Bromo & Lautan Pasir', 'Pasir Berbisik'], 3 => ['Kawah Ijen']],
+                'it' => [[1, 'Surabaya – Bromo', ['Penjemputan Surabaya', 'Air Terjun Madakaripura', 'Check-in Cemoro Lawang']], [2, 'Bromo – Banyuwangi', ['03.30 Jip ke Penanjakan', 'Kawah Bromo & Pasir Berbisik', 'Perjalanan ±6 jam ke Banyuwangi']], [3, 'Ijen – Ketapang', ['00.30 Ke Paltuding', 'Blue fire & sunrise', 'Antar ke Pelabuhan Ketapang']]],
             ],
             [
-                'name' => 'Pesona Banyuwangi Selatan 2D1N', 'acc' => 'Pulau Merah Homestay', 'days' => 2, 'nights' => 1, 'price' => 1250000, 'featured' => true,
-                'summary' => 'Sunset Pulau Merah, Teluk Hijau, dan pantai-pantai tersembunyi.',
-                'description' => 'Jelajah pesisir selatan: sunset di Pulau Merah, trekking ke Teluk Hijau berair hijau toska, plus Pantai Mustika dan Wedi Ireng yang masih sepi.',
-                'includes' => $umum.$pemandu."\n1 malam homestay dekat Pulau Merah\nMakan 3x\nPerahu ke Teluk Hijau",
-                'excludes' => "Sewa papan selancar\nPengeluaran pribadi",
-                'meeting' => 'Kota Banyuwangi',
-                'dest' => [1 => ['Pantai Pulau Merah', 'Pantai Mustika'], 2 => ['Teluk Hijau (Green Bay)', 'Pantai Wedi Ireng', 'Pantai Rajegwesi']],
-                'it' => [[1, 'Menuju Pesisir Selatan', ['Berangkat pagi dari kota (±2,5 jam)', 'Santai di Pantai Mustika', 'Sunset di Pulau Merah']], [2, 'Teluk Hijau', ['Perahu dari Rajegwesi', 'Berenang di Teluk Hijau', 'Mampir Wedi Ireng', 'Kembali ke kota']]],
+                'name' => 'Tumpak Sewu–Bromo–Ijen 4D3N', 'acc' => 'Homestay Pronojiwo', 'days' => 4, 'nights' => 3, 'price' => 3150000, 'featured' => true,
+                'summary' => 'Tiga ikon dalam satu perjalanan: air terjun Tumpak Sewu, sunrise Bromo, dan kawah Ijen.',
+                'description' => 'Untuk yang ingin melihat sisi terbaik Jawa Timur sekaligus. Mulai dari Malang ke Tumpak Sewu dan Goa Tetes, lanjut ke Bromo, lalu ditutup blue fire Ijen.',
+                'includes' => $umum.$jip.$pemandu."\n3 malam penginapan\nSarapan\nMasker gas Ijen",
+                'excludes' => "Tiket pesawat/kereta\nMakan siang & malam\nPorter",
+                'meeting' => 'Malang (stasiun/bandara/hotel)',
+                'dest' => [1 => ['Air Terjun Tumpak Sewu', 'Goa Tetes'], 2 => ['Penanjakan 1 (Sunrise Point)', 'Gunung Bromo & Lautan Pasir', 'Bukit Teletubbies Bromo'], 3 => ['Pantai Pasir Putih Situbondo'], 4 => ['Kawah Ijen']],
+                'it' => [[1, 'Tumpak Sewu', ['Penjemputan di Malang', 'Turun ke dasar Tumpak Sewu', 'Goa Tetes', 'Menginap di Pronojiwo']], [2, 'Bromo', ['Sunrise Penanjakan', 'Kawah Bromo & Bukit Teletubbies', 'Menginap Cemoro Lawang']], [3, 'Menuju Timur', ['Perjalanan via pantai utara', 'Mampir Pasir Putih Situbondo', 'Menginap di Banyuwangi']], [4, 'Ijen', ['Blue fire & sunrise', 'Pengantaran']]],
+            ],
+
+            // ---------- Lumajang & Semeru ----------
+            [
+                'name' => 'Tumpak Sewu, Goa Tetes & Kapas Biru', 'acc' => null, 'days' => 1, 'nights' => 0, 'price' => 550000, 'featured' => false,
+                'summary' => 'Sehari trekking air terjun di Lumajang, latar Gunung Semeru.',
+                'description' => 'Trekking ke dasar Tumpak Sewu (jalur curam dengan tangga dan tali), lanjut ke Goa Tetes, lalu air terjun Kapas Biru di Pronojiwo. Cocok untuk yang fisiknya cukup fit.',
+                'includes' => $umum.$pemandu."\nMakan siang",
+                'excludes' => "Pengeluaran pribadi",
+                'meeting' => 'Malang (hotel/stasiun)',
+                'dest' => [1 => ['Air Terjun Tumpak Sewu', 'Goa Tetes', 'Air Terjun Kapas Biru']],
+                'it' => [[1, 'Air Terjun Lumajang', ['05.00 Penjemputan di Malang', 'Tumpak Sewu', 'Goa Tetes', 'Makan siang', 'Kapas Biru', 'Kembali malam hari']]],
+            ],
+            [
+                'name' => 'Trekking Ranu Kumbolo 2D1N', 'acc' => null, 'days' => 2, 'nights' => 1, 'price' => 1100000, 'featured' => false,
+                'summary' => 'Berkemah di danau Ranu Kumbolo lewat jalur pendakian Semeru dari Ranu Pani.',
+                'description' => 'Pendakian ±10 km dari Ranu Pani ke Ranu Kumbolo, berkemah semalam di tepi danau, lalu sunrise dan kembali. Pendakian mengikuti kuota dan aturan TN Bromo Tengger Semeru, bisa ditutup saat cuaca buruk atau status Semeru naik.',
+                'includes' => $umum.$pemandu."\nTenda, matras, sleeping bag\nMakan 3x\nSIMAKSI (izin pendakian)",
+                'excludes' => "Porter pribadi\nSurat keterangan sehat",
+                'meeting' => 'Malang (Stasiun Malang)',
+                'dest' => [1 => ['Ranu Pani', 'Ranu Kumbolo']],
+                'it' => [[1, 'Ranu Pani – Ranu Kumbolo', ['Pagi berangkat dari Malang ke Ranu Pani', 'Briefing & cek perlengkapan', 'Pendakian ±5 jam', 'Berkemah di Ranu Kumbolo']], [2, 'Sunrise & Turun', ['Sunrise di danau', 'Tanjakan Cinta (foto saja)', 'Turun ke Ranu Pani', 'Kembali ke Malang']]],
+            ],
+
+            // ---------- Malang ----------
+            [
+                'name' => 'Coban Rondo & Coban Pelangi', 'acc' => null, 'days' => 1, 'nights' => 0, 'price' => 375000, 'featured' => false,
+                'summary' => 'Dua air terjun favorit Malang dalam sehari, jalur ringan untuk keluarga.',
+                'description' => 'Coban Rondo di Batu dengan jalur pendek beraspal, lalu Coban Pelangi di jalur menuju Bromo yang sering memunculkan pelangi di siang hari.',
+                'includes' => $umum."\nMakan siang",
+                'excludes' => "Wahana tambahan",
+                'meeting' => 'Hotel di Malang/Batu',
+                'dest' => [1 => ['Coban Rondo', 'Coban Pelangi']],
+                'it' => [[1, 'Air Terjun Malang', ['08.00 Penjemputan', 'Coban Rondo', 'Makan siang', 'Coban Pelangi', '16.00 Kembali']]],
+            ],
+            [
+                'name' => 'Pantai Malang Selatan', 'acc' => null, 'days' => 1, 'nights' => 0, 'price' => 450000, 'featured' => false,
+                'summary' => 'Snorkeling Tiga Warna, pasir putih Goa Cina, dan pura di atas karang Balekambang.',
+                'description' => 'Menyusuri pesisir selatan Kabupaten Malang. Pantai Tiga Warna adalah kawasan konservasi dengan kuota dan wajib pemandu, jadi kunjungan diatur sesuai jadwal pengelola.',
+                'includes' => $umum.$pemandu."\nAlat snorkeling Tiga Warna\nMakan siang",
+                'excludes' => "Pengeluaran pribadi",
+                'meeting' => 'Hotel di Malang',
+                'dest' => [1 => ['Pantai Tiga Warna', 'Pantai Goa Cina', 'Pantai Balekambang']],
+                'it' => [[1, 'Pesisir Selatan', ['06.00 Penjemputan', 'Snorkeling Tiga Warna', 'Makan siang', 'Pantai Goa Cina', 'Sore di Balekambang']]],
+            ],
+
+            // ---------- Barat & Madura ----------
+            [
+                'name' => 'Pacitan Pantai & Gua 2D1N', 'acc' => 'Homestay Pantai Pacitan', 'days' => 2, 'nights' => 1, 'price' => 1050000, 'featured' => false,
+                'summary' => 'Batu karang Klayar, pantai Srau, dan gua kapur Tabuhan.',
+                'description' => 'Pacitan, ujung barat daya Jawa Timur: pantai berkarang besar di Klayar, tiga teluk kecil di Srau, dan Gua Tabuhan yang stalaktitnya bisa berbunyi.',
+                'includes' => $umum.$pemandu."\n1 malam homestay\nSarapan",
+                'excludes' => "Makan siang & malam\nPengeluaran pribadi",
+                'meeting' => 'Solo / Madiun / Pacitan',
+                'dest' => [1 => ['Gua Tabuhan', 'Pantai Klayar'], 2 => ['Pantai Srau']],
+                'it' => [[1, 'Gua & Klayar', ['Penjemputan', 'Gua Tabuhan', 'Sunset Klayar']], [2, 'Srau', ['Pagi di Pantai Srau', 'Pengantaran']]],
+            ],
+            [
+                'name' => 'Telaga Sarangan, Ngebel & Sedudo 2D1N', 'acc' => 'Penginapan Sarangan', 'days' => 2, 'nights' => 1, 'price' => 950000, 'featured' => false,
+                'summary' => 'Dua telaga pegunungan dan air terjun Sedudo di sisi barat Jawa Timur.',
+                'description' => 'Rute sejuk untuk yang ingin santai: Telaga Ngebel di Ponorogo, menginap di tepi Telaga Sarangan, lalu Air Terjun Sedudo di lereng Wilis.',
+                'includes' => $umum."\n1 malam penginapan tepi telaga\nSarapan",
+                'excludes' => "Speedboat Sarangan\nMakan siang & malam",
+                'meeting' => 'Madiun / Surabaya',
+                'dest' => [1 => ['Telaga Ngebel', 'Telaga Sarangan'], 2 => ['Air Terjun Sedudo']],
+                'it' => [[1, 'Dua Telaga', ['Penjemputan', 'Telaga Ngebel', 'Check-in Sarangan', 'Sore keliling telaga']], [2, 'Sedudo', ['Ke Nganjuk', 'Air Terjun Sedudo', 'Pengantaran']]],
+            ],
+            [
+                'name' => 'Gili Labak & Pantai Lombang 2D1N', 'acc' => 'Penginapan Kota Sumenep', 'days' => 2, 'nights' => 1, 'price' => 1150000, 'featured' => false,
+                'summary' => 'Pulau kecil berair jernih di Sumenep dan pantai cemara udang Lombang.',
+                'description' => 'Menyeberang Suramadu ke ujung timur Madura. Hari pertama Pantai Lombang yang dipagari cemara udang, hari kedua perahu ke Gili Labak untuk snorkeling.',
+                'includes' => $umum."\n1 malam penginapan\nPerahu PP Gili Labak\nAlat snorkeling\nSarapan",
+                'excludes' => "Makan siang & malam",
+                'meeting' => 'Surabaya',
+                'dest' => [1 => ['Pantai Lombang'], 2 => ['Gili Labak']],
+                'it' => [[1, 'Surabaya – Sumenep', ['Penjemputan Surabaya', 'Via Suramadu', 'Sore di Pantai Lombang']], [2, 'Gili Labak', ['Perahu ±2 jam', 'Snorkeling', 'Kembali ke Surabaya']]],
+            ],
+            [
+                'name' => 'Gili Ketapang & Madakaripura', 'acc' => null, 'days' => 1, 'nights' => 0, 'price' => 475000, 'featured' => false,
+                'summary' => 'Snorkeling di pulau kecil Probolinggo, sorenya air terjun Madakaripura.',
+                'description' => 'Perahu dari Pelabuhan Tanjung Tembaga ke Gili Ketapang untuk snorkeling, lalu ke Air Terjun Madakaripura yang tersembunyi di celah tebing.',
+                'includes' => $umum."\nPerahu PP\nAlat snorkeling\nMakan siang",
+                'excludes' => "Ojek Madakaripura",
+                'meeting' => 'Probolinggo / Surabaya',
+                'dest' => [1 => ['Gili Ketapang', 'Air Terjun Madakaripura']],
+                'it' => [[1, 'Laut & Tebing', ['07.00 Kumpul', 'Perahu ke Gili Ketapang', 'Snorkeling', 'Madakaripura', 'Kembali']]],
+            ],
+
+            // ---------- Timur: Situbondo, Jember, Banyuwangi ----------
+            [
+                'name' => 'Baluran & Pasir Putih Situbondo', 'acc' => null, 'days' => 1, 'nights' => 0, 'price' => 425000, 'featured' => false,
+                'summary' => 'Safari Savana Bekol, Pantai Bama, dan sore di Pasir Putih.',
+                'description' => 'Masuk Taman Nasional Baluran untuk melihat savana dan satwa liar seperti rusa dan kerbau, lalu bersantai di Pantai Pasir Putih Situbondo.',
+                'includes' => $umum."\nMakan siang",
+                'excludes' => "Sewa perahu kaca Pasir Putih",
+                'meeting' => 'Banyuwangi / Situbondo',
+                'dest' => [1 => ['Taman Nasional Baluran (Savana Bekol)', 'Pantai Bama', 'Pantai Pasir Putih Situbondo']],
+                'it' => [[1, 'Savana & Pantai', ['06.00 Penjemputan', 'Savana Bekol', 'Pantai Bama', 'Makan siang', 'Sore di Pasir Putih']]],
             ],
             [
                 'name' => 'Snorkeling Bangsring & Pulau Tabuhan', 'acc' => null, 'days' => 1, 'nights' => 0, 'price' => 375000, 'featured' => false,
                 'summary' => 'Snorkeling terumbu karang, rumah apung, dan pulau pasir putih.',
-                'description' => 'Wisata bahari di utara Banyuwangi: snorkeling di Bangsring Underwater, berenang bareng hiu di rumah apung, lalu ke Pulau Tabuhan dengan pasir putih dan air jernih.',
-                'includes' => $umum."\nPerahu PP\nAlat snorkeling + pelampung\nMakan siang seafood\nDokumentasi underwater",
-                'excludes' => "Diving (biaya tambahan)\nPengeluaran pribadi",
+                'description' => 'Wisata bahari di utara Banyuwangi: snorkeling di Bangsring Underwater, lalu ke Pulau Tabuhan dengan pasir putih dan air jernih. Sorenya mampir Pantai Watu Dodol.',
+                'includes' => $umum."\nPerahu PP\nAlat snorkeling + pelampung\nMakan siang",
+                'excludes' => "Diving (biaya tambahan)",
                 'meeting' => 'Dermaga Bangsring',
-                'dest' => [1 => ['Bangsring Underwater', 'Pulau Tabuhan']],
-                'it' => [[1, 'Hari Bahari', ['08.00 Kumpul di Bangsring', 'Snorkeling & rumah apung', 'Ke Pulau Tabuhan', 'Makan siang seafood', '15.00 Kembali']]],
+                'dest' => [1 => ['Bangsring Underwater', 'Pulau Tabuhan', 'Pantai Watu Dodol']],
+                'it' => [[1, 'Hari Bahari', ['08.00 Kumpul di Bangsring', 'Snorkeling & rumah apung', 'Ke Pulau Tabuhan', 'Makan siang', 'Sore di Watu Dodol']]],
             ],
             [
-                'name' => 'Menjangan Island Hopping 2D1N', 'acc' => 'Bangsring Beach Guesthouse', 'days' => 2, 'nights' => 1, 'price' => 1350000, 'featured' => false,
-                'summary' => 'Snorkeling di Menjangan + Tabuhan, menginap dekat dermaga.',
-                'description' => 'Snorkeling di salah satu spot terbaik Indonesia, Pulau Menjangan, berangkat dari Banyuwangi. Hari kedua santai ke Tabuhan dan Watu Dodol.',
-                'includes' => $umum."\nPerahu PP\nAlat snorkeling\n1 malam guesthouse\nMakan 3x",
-                'excludes' => "Retribusi TN Bali Barat untuk WNA\nPengeluaran pribadi",
-                'meeting' => 'Dermaga Bangsring',
-                'dest' => [1 => ['Snorkeling Pulau Menjangan (via Banyuwangi)'], 2 => ['Pulau Tabuhan', 'Pantai Watu Dodol']],
-                'it' => [[1, 'Pulau Menjangan', ['Penyeberangan ±1 jam', 'Snorkeling 2 spot', 'Makan siang di pulau']], [2, 'Tabuhan & Watu Dodol', ['Pagi ke Tabuhan', 'Foto di Watu Dodol', 'Pengantaran']]],
+                'name' => 'Pantai Selatan Banyuwangi 2D1N', 'acc' => 'Homestay Pulau Merah', 'days' => 2, 'nights' => 1, 'price' => 1150000, 'featured' => false,
+                'summary' => 'Hutan trembesi De Djawatan, sunset Pulau Merah, dan Teluk Hijau.',
+                'description' => 'Pagi di hutan trembesi De Djawatan, sunset di Pulau Merah, lalu hari kedua trekking/perahu ke Teluk Hijau dan Pantai Wedi Ireng.',
+                'includes' => $umum.$pemandu."\n1 malam homestay\nSarapan\nPerahu ke Teluk Hijau",
+                'excludes' => "Sewa papan selancar\nMakan siang & malam",
+                'meeting' => 'Kota Banyuwangi',
+                'dest' => [1 => ['De Djawatan', 'Pantai Pulau Merah'], 2 => ['Teluk Hijau (Green Bay)', 'Pantai Wedi Ireng', 'Pantai Rajegwesi']],
+                'it' => [[1, 'Djawatan & Pulau Merah', ['Penjemputan', 'De Djawatan', 'Sunset Pulau Merah']], [2, 'Teluk Hijau', ['Perahu dari Rajegwesi', 'Teluk Hijau', 'Wedi Ireng', 'Kembali ke kota']]],
             ],
             [
-                'name' => 'Alas Purwo & G-Land Adventure 3D2N', 'acc' => 'G-Land Surf Camp', 'days' => 3, 'nights' => 2, 'price' => 2650000, 'featured' => true,
-                'summary' => 'Hutan tertua di Jawa, savana banteng, dan ombak legendaris Plengkung.',
-                'description' => 'Petualangan ke ujung tenggara Jawa: savana Sadengan dengan kawanan banteng, Pantai Pancur, Trianggulasi, dan menginap di kamp selancar G-Land.',
-                'includes' => $umum.$pemandu."\n2 malam surf camp\nMakan 3x\nJeep/truk ke Plengkung",
+                'name' => 'Alas Purwo & G-Land 3D2N', 'acc' => 'Surf Camp Plengkung', 'days' => 3, 'nights' => 2, 'price' => 2650000, 'featured' => false,
+                'summary' => 'Savana banteng Sadengan, Trianggulasi, dan ombak Plengkung.',
+                'description' => 'Petualangan ke ujung tenggara Jawa: savana Sadengan, Pantai Trianggulasi, Ngagelan (konservasi penyu), dan dua malam di kamp selancar G-Land.',
+                'includes' => $umum.$pemandu."\n2 malam surf camp\nMakan 3x\nTransport ke Plengkung",
                 'excludes' => "Kursus selancar\nPengeluaran pribadi",
                 'meeting' => 'Kota Banyuwangi',
-                'dest' => [1 => ['Taman Nasional Alas Purwo', 'Savana Sadengan', 'Pantai Trianggulasi'], 2 => ['Pantai Plengkung (G-Land)', 'Pantai Pancur'], 3 => ['Pantai Ngagelan', 'Pura Agung Blambangan']],
-                'it' => [[1, 'Masuk Alas Purwo', ['Perjalanan ±2,5 jam', 'Melihat banteng di Sadengan', 'Sunset Trianggulasi']], [2, 'G-Land', ['Melihat peselancar di Plengkung', 'Air tawar Pantai Pancur']], [3, 'Penyu & Pura', ['Konservasi penyu Ngagelan', 'Pura Agung Blambangan', 'Kembali ke kota']]],
+                'dest' => [1 => ['Savana Sadengan', 'Pantai Trianggulasi'], 2 => ['Pantai Plengkung (G-Land)'], 3 => ['Pantai Ngagelan']],
+                'it' => [[1, 'Masuk Alas Purwo', ['Perjalanan ±2,5 jam', 'Savana Sadengan', 'Sunset Trianggulasi']], [2, 'G-Land', ['Melihat peselancar di Plengkung', 'Santai di kamp']], [3, 'Ngagelan', ['Konservasi penyu Ngagelan', 'Kembali ke kota']]],
             ],
             [
                 'name' => 'Sukamade Turtle Camp 2D1N', 'acc' => 'Wisma Sukamade', 'days' => 2, 'nights' => 1, 'price' => 1600000, 'featured' => false,
                 'summary' => 'Melihat penyu bertelur dan melepas tukik di Meru Betiri.',
-                'description' => 'Perjalanan off-road ke Taman Nasional Meru Betiri untuk menyaksikan penyu hijau bertelur di malam hari dan melepas tukik ke laut keesokan paginya.',
-                'includes' => $umum."\nJeep 4x4 off-road\nRanger TN Meru Betiri\n1 malam wisma\nMakan 3x",
+                'description' => 'Perjalanan off-road ke Taman Nasional Meru Betiri untuk menyaksikan penyu bertelur di malam hari (tidak dijamin, tergantung musim) dan melepas tukik keesokan paginya.',
+                'includes' => $umum."\nJip 4x4 off-road\nRanger TN Meru Betiri\n1 malam wisma\nMakan 3x",
                 'excludes' => "Pengeluaran pribadi",
                 'meeting' => 'Kota Banyuwangi',
-                'dest' => [1 => ['Taman Nasional Meru Betiri', 'Pantai Rajegwesi'], 2 => ['Pantai Sukamade (Konservasi Penyu)', 'Teluk Hijau (Green Bay)']],
-                'it' => [[1, 'Menuju Sukamade', ['Jeep dari Pesanggaran', 'Menyeberang sungai', 'Malam: patroli penyu bertelur']], [2, 'Lepas Tukik', ['Pagi melepas tukik', 'Mampir Teluk Hijau', 'Kembali']]],
+                'dest' => [1 => ['Taman Nasional Meru Betiri'], 2 => ['Pantai Sukamade (Konservasi Penyu)']],
+                'it' => [[1, 'Menuju Sukamade', ['Jip dari Pesanggaran', 'Menyeberang sungai', 'Malam: patroli penyu']], [2, 'Lepas Tukik', ['Pagi melepas tukik', 'Kembali']]],
             ],
             [
-                'name' => 'Air Terjun Songgon Trip', 'acc' => null, 'days' => 1, 'nights' => 0, 'price' => 325000, 'featured' => false,
-                'summary' => 'Tiga air terjun tersembunyi di lereng Raung dalam sehari.',
-                'description' => 'Untuk pencinta alam: Telunjuk Raung, Kembar Arum, dan Lider di Songgon. Trekking ringan, jalur hijau, air dingin pegunungan.',
-                'includes' => $umum.$pemandu."\nMakan siang\nAsuransi perjalanan",
+                'name' => 'Papuma & Air Terjun Jagir', 'acc' => null, 'days' => 1, 'nights' => 0, 'price' => 400000, 'featured' => false,
+                'summary' => 'Tanjung Papuma di Jember dan air terjun kembar di lereng Ijen.',
+                'description' => 'Pagi di Air Terjun Jagir, lalu ke Pantai Papuma dengan pasir putih dan karang-karang besarnya untuk menunggu sunset.',
+                'includes' => $umum."\nMakan siang",
                 'excludes' => "Pengeluaran pribadi",
-                'meeting' => 'Kota Banyuwangi',
-                'dest' => [1 => ['Air Terjun Telunjuk Raung', 'Air Terjun Kembar Arum', 'Air Terjun Lider', 'Rowo Bayu']],
-                'it' => [[1, 'Trekking Air Terjun', ['07.00 Penjemputan', 'Telunjuk Raung', 'Kembar Arum', 'Makan siang', 'Rowo Bayu', 'Pengantaran']]],
-            ],
-            [
-                'name' => 'Budaya Osing & Kopi Banyuwangi', 'acc' => null, 'days' => 1, 'nights' => 0, 'price' => 350000, 'featured' => false,
-                'summary' => 'Desa adat Osing, batik Gajah Oling, kebun kopi, dan tari Gandrung.',
-                'description' => 'Tur budaya santai: belajar membatik motif Gajah Oling, ngopi di Kampung Kopi Gombengsari, berkeliling Kemiren, dan menonton pertunjukan di Gandrung Terakota.',
-                'includes' => $umum.$pemandu."\nWorkshop batik\nMakan siang khas Osing\nCicip kopi",
-                'excludes' => "Belanja oleh-oleh",
-                'meeting' => 'Kota Banyuwangi',
-                'dest' => [1 => ['Kampung Batik Gajah Oling Temenggungan', 'Kampung Kopi Gombengsari', 'Desa Adat Osing Kemiren', 'Taman Gandrung Terakota']],
-                'it' => [[1, 'Sehari Jadi Orang Osing', ['Membatik di Temenggungan', 'Ngopi di Gombengsari', 'Keliling Kemiren', 'Sore di Gandrung Terakota']]],
-            ],
-            [
-                'name' => 'City Tour & Kuliner Banyuwangi', 'acc' => null, 'days' => 1, 'nights' => 0, 'price' => 250000, 'featured' => false,
-                'summary' => 'Taman Blambangan, Pantai Boom, Klenteng, Masjid Agung, dan kuliner khas.',
-                'description' => 'Keliling kota Banyuwangi: museum, taman kota, tempat ibadah bersejarah, sunset di Pantai Boom Marina, dan berburu rujak soto serta nasi tempong.',
-                'includes' => $umum."\nMakan siang nasi tempong\nRujak soto",
-                'excludes' => "Pengeluaran pribadi",
-                'meeting' => 'Hotel di kota Banyuwangi',
-                'dest' => [1 => ['Museum Blambangan', 'Taman Blambangan', 'Masjid Agung Baiturrahman', 'Klenteng Hoo Tong Bio', 'Pantai Boom Marina']],
-                'it' => [[1, 'Kota Gandrung', ['Museum & Taman Blambangan', 'Masjid Agung & Klenteng', 'Kuliner siang', 'Sunset Pantai Boom']]],
-            ],
-            [
-                'name' => 'Explore Banyuwangi 3D2N', 'acc' => 'Aston Banyuwangi Hotel', 'days' => 3, 'nights' => 2, 'price' => 2150000, 'featured' => true,
-                'summary' => 'Ijen, snorkeling Tabuhan, Djawatan, dan Pulau Merah dalam 3 hari.',
-                'description' => 'Paket paling lengkap untuk kunjungan pertama: gunung, laut, hutan, dan pantai selatan. Menginap 2 malam di hotel bintang 4 di kota.',
-                'includes' => $umum.$pemandu."\n2 malam hotel bintang 4\nSarapan hotel + makan siang\nAlat snorkeling\nMasker gas Ijen",
-                'excludes' => "Tiket pesawat/kereta\nMakan malam\nPengeluaran pribadi",
-                'meeting' => 'Stasiun Ketapang / Bandara Banyuwangi',
-                'dest' => [1 => ['Bangsring Underwater', 'Pulau Tabuhan', 'Pantai Watu Dodol'], 2 => ['Kawah Ijen', 'Desa Adat Osing Kemiren', 'De Djawatan'], 3 => ['Pantai Pulau Merah', 'Pantai Mustika']],
-                'it' => [[1, 'Laut Utara', ['Penjemputan', 'Snorkeling Bangsring & Tabuhan', 'Check-in hotel']], [2, 'Ijen & Djawatan', ['Blue fire Ijen', 'Istirahat', 'Sore di Kemiren']], [3, 'Pantai Selatan', ['De Djawatan', 'Pulau Merah', 'Pengantaran']]],
-            ],
-            [
-                'name' => 'Complete Banyuwangi 4D3N', 'acc' => 'Ketapang Indah Hotel', 'days' => 4, 'nights' => 3, 'price' => 3450000, 'featured' => true,
-                'summary' => 'Ijen, Alas Purwo, Teluk Hijau, Menjangan, dan budaya Osing.',
-                'description' => 'Paket premium 4 hari mengitari seluruh Banyuwangi: utara (Menjangan), barat (Ijen), selatan (Teluk Hijau & Pulau Merah), dan timur (Alas Purwo). Bisa disambung ekstensi Bromo.',
-                'includes' => $umum.$pemandu."\n3 malam resort tepi pantai\nMakan 3x\nPerahu & alat snorkeling\nMasker gas Ijen",
-                'excludes' => "Tiket pesawat/kereta\nPengeluaran pribadi",
-                'meeting' => 'Stasiun Ketapang / Bandara Banyuwangi',
-                'dest' => [1 => ['Snorkeling Pulau Menjangan (via Banyuwangi)', 'Pantai Watu Dodol'], 2 => ['Kawah Ijen', 'Air Terjun Jagir', 'Desa Adat Osing Kemiren'], 3 => ['Taman Nasional Alas Purwo', 'Savana Sadengan', 'Pura Agung Blambangan'], 4 => ['De Djawatan', 'Teluk Hijau (Green Bay)', 'Pantai Pulau Merah']],
-                'it' => [[1, 'Menjangan', ['Snorkeling Menjangan', 'Sunset Watu Dodol']], [2, 'Ijen & Osing', ['Blue fire', 'Air Terjun Jagir', 'Malam di Kemiren']], [3, 'Alas Purwo', ['Banteng Sadengan', 'Pura Agung Blambangan']], [4, 'Selatan', ['De Djawatan', 'Teluk Hijau', 'Sunset Pulau Merah', 'Pengantaran']]],
+                'meeting' => 'Banyuwangi / Jember',
+                'dest' => [1 => ['Air Terjun Jagir', 'Pantai Papuma']],
+                'it' => [[1, 'Air Terjun & Tanjung', ['07.00 Penjemputan', 'Air Terjun Jagir', 'Perjalanan ke Jember', 'Sunset Papuma']]],
             ],
 
-            // ---------- Private trip tambahan (rute favorit operator lokal) ----------
+            // ---------- Paket unggulan ----------
             [
-                'name' => 'Ijen & Baluran Full Day', 'acc' => null, 'days' => 1, 'nights' => 0, 'price' => 650000, 'featured' => false,
-                'summary' => 'Blue fire Ijen dini hari, siangnya safari savana "Africa van Java".',
-                'description' => 'Rute sehari paling padat dan paling dicari: mendaki Ijen tengah malam, istirahat sarapan, lalu jeep menyusuri Savana Bekol dan Pantai Bama di Taman Nasional Baluran.',
-                'includes' => $umum.$pemandu."\nJeep Baluran\nMasker gas & senter\nSarapan",
-                'excludes' => "Makan siang\nTip pemandu",
-                'meeting' => 'Hotel di kota Banyuwangi',
-                'dest' => [1 => ['Kawah Ijen', 'Taman Nasional Baluran (Savana Bekol)', 'Pantai Bama']],
-                'it' => [[1, 'Kawah ke Savana', ['00.00 Penjemputan', 'Blue fire & sunrise Ijen', 'Sarapan', 'Jeep Savana Bekol', 'Pantai Bama', '16.00 Kembali']]],
-            ],
-            [
-                'name' => 'Djawatan, Baluran & Kawah Wurung 2D1N', 'acc' => 'Homestay AC Kota Banyuwangi', 'days' => 2, 'nights' => 1, 'price' => 900000, 'featured' => false,
-                'summary' => 'Hutan trembesi, savana Baluran, dan sunrise di bukit hijau Kawah Wurung.',
-                'description' => 'Paket santai tanpa pendakian berat. Cocok untuk keluarga dan pemburu foto: hutan De Djawatan, jeep di Baluran, lalu sunrise di savana Kawah Wurung.',
-                'includes' => $umum."\nJeep Baluran & Kawah Wurung\n1 malam homestay AC\nSarapan",
-                'excludes' => "Makan siang & malam\nPengeluaran pribadi",
-                'meeting' => 'Kota Banyuwangi',
-                'dest' => [1 => ['De Djawatan', 'Taman Nasional Baluran (Savana Bekol)'], 2 => ['Kawah Wurung', 'Pendopo Sabha Swagata Blambangan']],
-                'it' => [[1, 'Hutan & Savana', ['De Djawatan pagi', 'Jeep Baluran', 'Check-in homestay']], [2, 'Sunrise Kawah Wurung', ['03.30 Berangkat', 'Sunrise di savana', 'Mampir Pendopo Sabha Swagata', 'Pengantaran']]],
-            ],
-
-            // ---------- Overland Bromo–Ijen (format favorit wisatawan dari Surabaya/Bali) ----------
-            [
-                'name' => 'Overland Bromo–Ijen 3D2N dari Surabaya', 'acc' => 'Cemara Indah Hotel Bromo', 'days' => 3, 'nights' => 2, 'price' => 2350000, 'featured' => true,
-                'summary' => 'Jemput di Surabaya, sunrise Bromo, Madakaripura, lalu blue fire Ijen dan antar ke Banyuwangi/Bali.',
-                'description' => 'Rute klasik Jawa Timur satu arah: dijemput di Bandara Juanda atau Stasiun Surabaya, menginap di bibir kaldera Bromo, keesokan harinya sunrise Penanjakan dan jeep ke lautan pasir, mampir Air Terjun Madakaripura, lalu ke Banyuwangi untuk blue fire Ijen. Selesai di Pelabuhan Ketapang, siap menyeberang ke Bali.',
-                'includes' => $umum.$pemandu."
-Jeep 4x4 Bromo
-1 malam hotel Bromo + 1 malam hotel Banyuwangi
-Sarapan
-Masker gas & senter Ijen",
-                'excludes' => "Tiket pesawat/kereta
-Makan siang & malam
-Tiket ferry ke Bali",
-                'meeting' => 'Bandara Juanda / Stasiun Surabaya Gubeng',
-                'dest' => [1 => ['Air Terjun Madakaripura'], 2 => ['Penanjakan 1 (Sunrise Point)', 'Gunung Bromo & Lautan Pasir', 'Pasir Berbisik', 'Bukit Teletubbies Bromo'], 3 => ['Kawah Ijen']],
-                'it' => [[1, 'Surabaya – Bromo', ['Penjemputan Surabaya', 'Air Terjun Madakaripura', 'Check-in hotel Cemoro Lawang']], [2, 'Bromo – Banyuwangi', ['03.30 Jeep ke Penanjakan', 'Kawah Bromo & Pasir Berbisik', 'Bukit Teletubbies', 'Perjalanan ±6 jam ke Banyuwangi']], [3, 'Ijen – Ketapang', ['00.30 Ke Paltuding', 'Blue fire & sunrise Ijen', 'Antar ke Pelabuhan Ketapang / hotel']]],
-            ],
-            [
-                'name' => 'Ijen–Bromo–Tumpak Sewu 4D3N dari Bali', 'acc' => 'Cemara Indah Hotel Bromo', 'days' => 4, 'nights' => 3, 'price' => 3150000, 'featured' => false,
-                'summary' => 'Start dari Bali: Ijen, Bromo, dan air terjun Tumpak Sewu, selesai di Surabaya.',
-                'description' => 'Untuk yang berlibur di Bali dan ingin melihat gunung api Jawa Timur. Dijemput di Gilimanuk/Ketapang, blue fire Ijen, sunrise Bromo, lalu turun ke dasar Tumpak Sewu sebelum diantar ke Surabaya.',
-                'includes' => $umum.$pemandu."
-Jeep 4x4 Bromo
-3 malam hotel
-Sarapan
-Masker gas Ijen",
-                'excludes' => "Tiket ferry Bali–Jawa
-Makan siang & malam",
-                'meeting' => 'Pelabuhan Ketapang (dari Gilimanuk)',
-                'dest' => [1 => ['Pantai Watu Dodol'], 2 => ['Kawah Ijen'], 3 => ['Penanjakan 1 (Sunrise Point)', 'Gunung Bromo & Lautan Pasir'], 4 => ['Air Terjun Tumpak Sewu']],
-                'it' => [[1, 'Bali – Banyuwangi', ['Penjemputan di Ketapang', 'Sunset Watu Dodol', 'Istirahat']], [2, 'Ijen', ['Blue fire', 'Perjalanan ke Bromo']], [3, 'Bromo', ['Sunrise Penanjakan', 'Kawah Bromo', 'Ke Lumajang']], [4, 'Tumpak Sewu – Surabaya', ['Trekking Tumpak Sewu', 'Antar ke Surabaya']]],
+                'name' => 'Explore East Java 5D4N', 'acc' => 'Villa Kota Batu', 'days' => 5, 'nights' => 4, 'price' => 4250000, 'featured' => true,
+                'summary' => 'Malang ke Banyuwangi: Coban Rondo, Tumpak Sewu, Bromo, Baluran, dan Ijen.',
+                'description' => 'Paket terlengkap untuk kunjungan pertama ke Jawa Timur, menyeberangi provinsi dari barat ke timur: air terjun Malang dan Lumajang, sunrise Bromo, savana Baluran, dan kawah Ijen.',
+                'includes' => $umum.$jip.$pemandu."\n4 malam penginapan\nSarapan\nMasker gas Ijen",
+                'excludes' => "Tiket pesawat/kereta\nMakan siang & malam",
+                'meeting' => 'Malang (stasiun/bandara)',
+                'dest' => [1 => ['Coban Rondo'], 2 => ['Air Terjun Tumpak Sewu', 'Goa Tetes'], 3 => ['Penanjakan 1 (Sunrise Point)', 'Gunung Bromo & Lautan Pasir', 'Pasir Berbisik'], 4 => ['Taman Nasional Baluran (Savana Bekol)'], 5 => ['Kawah Ijen']],
+                'it' => [[1, 'Malang', ['Penjemputan', 'Coban Rondo', 'Menginap di Batu']], [2, 'Lumajang', ['Tumpak Sewu', 'Goa Tetes', 'Menginap dekat Bromo']], [3, 'Bromo', ['Sunrise Penanjakan', 'Kawah & Pasir Berbisik', 'Perjalanan ke Situbondo']], [4, 'Baluran', ['Safari Savana Bekol', 'Menginap di Banyuwangi']], [5, 'Ijen', ['Blue fire & sunrise', 'Pengantaran']]],
             ],
 
             // ---------- Open trip (gabung peserta lain, harga flat per orang) ----------
             [
                 'type' => 'open', 'schedule' => 'Setiap hari, minimal 2 peserta',
                 'name' => 'Open Trip Kawah Ijen Blue Fire', 'acc' => null, 'days' => 1, 'nights' => 0, 'price' => 250000, 'featured' => true,
-                'summary' => 'Cara paling hemat melihat api biru Ijen, berangkat bareng peserta lain.',
+                'summary' => 'Cara paling hemat melihat kawah Ijen, berangkat bareng peserta lain.',
                 'description' => 'Gabung rombongan open trip ke Ijen. Dijemput di kota Banyuwangi tengah malam, didampingi pemandu lokal sampai kawah.',
-                'includes' => "Jeep/transport PP dari kota\nTiket masuk Ijen\nPemandu lokal\nMasker gas & senter\nAir mineral",
+                'includes' => "Transport PP dari kota\nTiket masuk Ijen\nPemandu lokal\nMasker gas & senter\nAir mineral",
                 'excludes' => "Ojek/troli Ijen\nMakan",
                 'meeting' => 'Kota Banyuwangi',
                 'dest' => [1 => ['Kawah Ijen']],
-                'it' => [[1, 'Blue Fire Ijen', ['00.00 Kumpul', 'Pendakian 3 km', 'Blue fire & sunrise', '09.00 Kembali']]],
+                'it' => [[1, 'Blue Fire Ijen', ['00.00 Kumpul', 'Pendakian ±3 km', 'Blue fire & sunrise', '09.00 Kembali']]],
+            ],
+            [
+                'type' => 'open', 'schedule' => 'Setiap hari, minimal 2 peserta',
+                'name' => 'Open Trip Bromo Sunrise', 'acc' => null, 'days' => 1, 'nights' => 0, 'price' => 300000, 'featured' => false,
+                'summary' => 'Sharing jip ke Bromo dari Malang: Penanjakan, kawah, dan savana.',
+                'description' => 'Satu jip diisi peserta lain (maks. 6 orang) sehingga biaya jauh lebih ringan. Rute sama dengan private trip sunrise Bromo.',
+                'includes' => "Jip 4x4 sharing\nTiket kawasan TN BTS\nAir mineral",
+                'excludes' => "Transport ke titik kumpul\nKuda\nMakan",
+                'meeting' => 'Tumpang, Malang',
+                'dest' => [1 => ['Penanjakan 1 (Sunrise Point)', 'Gunung Bromo & Lautan Pasir', 'Bukit Teletubbies Bromo']],
+                'it' => [[1, 'Bromo', ['01.30 Kumpul di Tumpang', 'Sunrise Penanjakan', 'Kawah Bromo', 'Bukit Teletubbies', '11.00 Kembali']]],
             ],
             [
                 'type' => 'open', 'schedule' => 'Setiap Sabtu & Minggu',
-                'name' => 'Open Trip Jeep Djawatan & Baluran', 'acc' => null, 'days' => 1, 'nights' => 0, 'price' => 450000, 'featured' => false,
-                'summary' => 'Satu jeep untuk dua ikon: hutan trembesi dan savana Baluran.',
-                'description' => 'Open trip jeep sehari dari hutan De Djawatan ke Taman Nasional Baluran, termasuk Savana Bekol dan Pantai Bama.',
-                'includes' => "Jeep + driver\nTiket masuk\nAir mineral",
-                'excludes' => "Makan siang",
-                'meeting' => 'Kota Banyuwangi',
-                'dest' => [1 => ['De Djawatan', 'Taman Nasional Baluran (Savana Bekol)', 'Pantai Bama']],
-                'it' => [[1, 'Jeep Tour', ['07.00 Kumpul', 'De Djawatan', 'Savana Bekol', 'Pantai Bama', '16.00 Kembali']]],
-            ],
-            [
-                'type' => 'open', 'schedule' => 'Setiap Sabtu',
-                'name' => 'Open Trip Kawah Wurung & Baluran', 'acc' => null, 'days' => 1, 'nights' => 0, 'price' => 650000, 'featured' => false,
-                'summary' => 'Sunrise di bukit savana Kawah Wurung, siang safari Baluran.',
-                'description' => 'Open trip untuk pemburu lanskap: berangkat dini hari ke Kawah Wurung, lanjut savana Baluran.',
-                'includes' => "Jeep + driver\nTiket & retribusi savana\nAir mineral",
+                'name' => 'Open Trip Tumpak Sewu', 'acc' => null, 'days' => 1, 'nights' => 0, 'price' => 325000, 'featured' => false,
+                'summary' => 'Turun ke dasar Tumpak Sewu bareng pemandu, berangkat dari Malang.',
+                'description' => 'Open trip akhir pekan ke Tumpak Sewu dan Goa Tetes. Disarankan memakai sandal gunung karena jalur basah.',
+                'includes' => "Transport PP dari Malang\nTiket masuk\nPemandu lokal\nAir mineral",
                 'excludes' => "Makan",
-                'meeting' => 'Kota Banyuwangi',
-                'dest' => [1 => ['Kawah Wurung', 'Taman Nasional Baluran (Savana Bekol)']],
-                'it' => [[1, 'Savana ke Savana', ['03.00 Kumpul', 'Sunrise Kawah Wurung', 'Baluran', 'Kembali sore']]],
+                'meeting' => 'Malang',
+                'dest' => [1 => ['Air Terjun Tumpak Sewu', 'Goa Tetes']],
+                'it' => [[1, 'Tumpak Sewu', ['05.00 Kumpul', 'Turun ke dasar air terjun', 'Goa Tetes', 'Kembali sore']]],
             ],
             [
-                'type' => 'open', 'schedule' => 'Setiap hari (cuaca mendukung)',
-                'name' => 'Open Trip Snorkeling Menjangan & Tabuhan', 'acc' => null, 'days' => 1, 'nights' => 0, 'price' => 350000, 'featured' => false,
-                'summary' => 'Snorkeling 2 pulau, foto underwater, dan lunch box.',
-                'description' => 'Open trip snorkeling dari dermaga Banyuwangi ke Pulau Menjangan dan Pulau Tabuhan bersama peserta lain.',
-                'includes' => "Perahu PP\nAlat snorkeling\nPemandu snorkeling\nFoto underwater\nLunch box",
-                'excludes' => "Transport ke dermaga",
-                'meeting' => 'Dermaga Bangsring',
-                'dest' => [1 => ['Snorkeling Pulau Menjangan (via Banyuwangi)', 'Pulau Tabuhan']],
-                'it' => [[1, 'Island Hopping', ['07.30 Kumpul dermaga', 'Snorkeling Menjangan', 'Pulau Tabuhan', '15.00 Kembali']]],
+                'type' => 'open', 'schedule' => 'Setiap Sabtu (sesuai kuota konservasi)',
+                'name' => 'Open Trip Pantai Tiga Warna & Goa Cina', 'acc' => null, 'days' => 1, 'nights' => 0, 'price' => 285000, 'featured' => false,
+                'summary' => 'Snorkeling di kawasan konservasi Clungup, sore santai di Pantai Goa Cina.',
+                'description' => 'Berangkat pagi dari Malang ke Sendang Biru. Kunjungan Tiga Warna mengikuti kuota dan aturan pengelola konservasi (wajib pemandu, sampah dibawa pulang). Setelahnya mampir ke Pantai Goa Cina.',
+                'includes' => "Transport PP dari Malang\nTiket & retribusi konservasi\nPemandu lokal\nAlat snorkeling\nAir mineral",
+                'excludes' => "Makan\nDokumentasi bawah air",
+                'meeting' => 'Malang',
+                'dest' => [1 => ['Pantai Tiga Warna', 'Pantai Goa Cina']],
+                'it' => [[1, 'Malang Selatan', ['05.00 Kumpul di Malang', '08.00 Registrasi konservasi', 'Snorkeling Tiga Warna', 'Sore di Pantai Goa Cina', '19.00 Kembali']]],
+            ],
+            [
+                'type' => 'open', 'schedule' => 'Setiap Sabtu, berangkat Jumat malam',
+                'name' => 'Open Trip Gili Labak dari Surabaya', 'acc' => null, 'days' => 1, 'nights' => 0, 'price' => 375000, 'featured' => false,
+                'summary' => 'Lewat Suramadu ke ujung timur Madura, snorkeling di pulau kecil berair jernih.',
+                'description' => 'Berangkat malam dari Surabaya, menyeberang dengan perahu nelayan ke Gili Labak, snorkeling, lalu mampir Pantai Lombang yang dipenuhi cemara udang sebelum kembali.',
+                'includes' => "Transport PP dari Surabaya\nPerahu PP\nAlat snorkeling\nPemandu lokal\nAir mineral",
+                'excludes' => "Makan\nPengeluaran pribadi",
+                'meeting' => 'Surabaya',
+                'dest' => [1 => ['Gili Labak', 'Pantai Lombang']],
+                'it' => [[1, 'Gili Labak', ['22.00 Kumpul di Surabaya (Jumat)', '05.00 Naik perahu', 'Snorkeling Gili Labak', 'Pantai Lombang', 'Malam tiba di Surabaya']]],
             ],
             [
                 'type' => 'open', 'schedule' => 'Setiap Minggu',
-                'name' => 'Open Trip Green Island, Djawatan & Pulau Merah', 'acc' => null, 'days' => 1, 'nights' => 0, 'price' => 550000, 'featured' => false,
-                'summary' => 'Hutan trembesi pagi, island hopping Green Island, sunset Pulau Merah.',
-                'description' => 'Sehari penuh di Banyuwangi selatan: De Djawatan, perahu ke Green Island dan Spot T, lalu sunset di Pulau Merah.',
-                'includes' => "Transport AC\nPerahu ke Green Island\nTiket masuk\nAir mineral",
-                'excludes' => "Makan",
-                'meeting' => 'Kota Banyuwangi',
-                'dest' => [1 => ['De Djawatan', 'Pulau Hijau (Green Island)', 'Pantai Mustika', 'Pantai Pulau Merah']],
-                'it' => [[1, 'Selatan Sehari', ['06.00 Kumpul', 'De Djawatan', 'Perahu ke Green Island', 'Sunset Pulau Merah']]],
+                'name' => 'Open Trip Snorkeling Gili Ketapang', 'acc' => null, 'days' => 1, 'nights' => 0, 'price' => 225000, 'featured' => false,
+                'summary' => 'Pulau kecil di lepas pantai Probolinggo, 30 menit naik perahu.',
+                'description' => 'Trip setengah hari yang ringan: menyeberang dari Pelabuhan Tanjung Tembaga, snorkeling di sekitar Gili Ketapang, lalu kembali siang hari.',
+                'includes' => "Perahu PP\nAlat snorkeling & pelampung\nPemandu lokal\nAir mineral",
+                'excludes' => "Transport ke pelabuhan\nMakan",
+                'meeting' => 'Pelabuhan Tanjung Tembaga, Probolinggo',
+                'dest' => [1 => ['Gili Ketapang']],
+                'it' => [[1, 'Gili Ketapang', ['07.00 Kumpul di pelabuhan', 'Snorkeling', 'Keliling pulau', '13.00 Kembali']]],
             ],
             [
-                'type' => 'open', 'schedule' => 'Berangkat setiap Jumat',
-                'name' => 'Open Trip Keliling Banyuwangi 3D2N', 'acc' => 'Homestay AC Kota Banyuwangi', 'days' => 3, 'nights' => 2, 'price' => 1550000, 'featured' => true,
-                'summary' => 'Green Island, Pulau Merah, Menjangan, Baluran, dan blue fire Ijen dalam 3 hari.',
-                'description' => 'Open trip terlengkap: gabung peserta lain dari seluruh Indonesia, menginap di homestay AC, semua destinasi utama Banyuwangi tercover.',
-                'includes' => $umum."\n2 malam homestay AC\nPerahu & alat snorkeling\nJeep Baluran\nMasker gas Ijen\nAsuransi",
-                'excludes' => "Makan di luar jadwal\nPengeluaran pribadi",
-                'meeting' => 'Stasiun Ketapang',
-                'dest' => [1 => ['De Djawatan', 'Pantai Mustika', 'Pulau Hijau (Green Island)', 'Pantai Pulau Merah'], 2 => ['Snorkeling Pulau Menjangan (via Banyuwangi)', 'Pulau Tabuhan', 'Taman Nasional Baluran (Savana Bekol)'], 3 => ['Kawah Ijen']],
-                'it' => [[1, 'Selatan', ['Djawatan', 'Green Island', 'Sunset Pulau Merah']], [2, 'Laut & Savana', ['Menjangan & Tabuhan', 'Baluran sore']], [3, 'Ijen', ['Blue fire', 'Pengantaran']]],
+                'name' => 'Air Terjun Banyuwangi: Jagir & Telunjuk Raung', 'acc' => null, 'days' => 1, 'nights' => 0, 'price' => 375000, 'featured' => false,
+                'summary' => 'Dua air terjun di kaki Raung dan Ijen dalam sehari, cocok setelah trip Ijen.',
+                'description' => 'Rute air terjun yang lebih sepi dari Tumpak Sewu. Air Terjun Jagir dengan beberapa aliran berdampingan, lalu Telunjuk Raung di kaki Gunung Raung.',
+                'includes' => $umum.$pemandu,
+                'excludes' => "Makan\nOjek lokal (jika jalan rusak)",
+                'meeting' => 'Hotel di kota Banyuwangi',
+                'dest' => [1 => ['Air Terjun Jagir', 'Air Terjun Telunjuk Raung']],
+                'it' => [[1, 'Air Terjun', ['08.00 Penjemputan', 'Air Terjun Jagir', 'Makan siang (biaya sendiri)', 'Telunjuk Raung', '16.00 Kembali']]],
+            ],
+            [
+                'name' => 'Pendakian Gunung Raung 3D2N', 'acc' => null, 'days' => 3, 'nights' => 2, 'price' => 2750000, 'featured' => false,
+                'summary' => 'Untuk pendaki berpengalaman: jalur panjang ke puncak kaldera Raung.',
+                'description' => 'Pendakian berat yang memerlukan fisik prima dan pengalaman. Didampingi pemandu bersertifikat dan porter. Jalur bisa ditutup oleh pengelola karena cuaca atau status gunung; jadwal menyesuaikan pengumuman resmi.',
+                'includes' => "Transport PP dari kota Banyuwangi\nPemandu & porter\nTenda, matras, alat masak\nMakan selama pendakian\nPerizinan",
+                'excludes' => "Perlengkapan pribadi (sepatu, jaket, sleeping bag)\nAsuransi pribadi",
+                'meeting' => 'Kota Banyuwangi',
+                'dest' => [1 => ['Pendakian Gunung Raung']],
+                'it' => [[1, 'Basecamp – Camp', ['Registrasi & cek kesehatan', 'Pendakian ke camp']], [2, 'Summit', ['Dini hari menuju puncak', 'Kembali ke camp']], [3, 'Turun', ['Turun ke basecamp', 'Antar ke kota']]],
+            ],
+            [
+                'name' => 'Batu Air Terjun: Coban Rondo & Coban Pelangi', 'acc' => 'Villa Kota Batu', 'days' => 2, 'nights' => 1, 'price' => 890000, 'featured' => false,
+                'summary' => 'Liburan sejuk di Malang raya: dua air terjun dan menginap di villa Batu.',
+                'description' => 'Trip ringan untuk keluarga. Hari pertama ke Coban Rondo lalu menginap di Batu; hari kedua ke Coban Pelangi di jalur menuju Bromo sisi Tumpang.',
+                'includes' => $umum."\n1 malam villa Batu\nSarapan",
+                'excludes' => "Makan siang & malam\nWahana berbayar",
+                'meeting' => 'Malang (stasiun/bandara/hotel)',
+                'dest' => [1 => ['Coban Rondo'], 2 => ['Coban Pelangi']],
+                'it' => [[1, 'Batu', ['Penjemputan di Malang', 'Coban Rondo', 'Check-in villa']], [2, 'Tumpang', ['Coban Pelangi', 'Antar kembali']]],
+            ],
+            [
+                'name' => 'Telaga Sarangan & Telaga Ngebel 2D1N', 'acc' => 'Penginapan Sarangan', 'days' => 2, 'nights' => 1, 'price' => 950000, 'featured' => false,
+                'summary' => 'Dua telaga pegunungan di Jawa Timur bagian barat, udara sejuk kaki Lawu dan Wilis.',
+                'description' => 'Perjalanan tenang ke barat Jawa Timur. Bermalam di tepi Telaga Sarangan, lalu melintas ke Ponorogo untuk Telaga Ngebel.',
+                'includes' => $umum."\n1 malam penginapan Sarangan\nSarapan",
+                'excludes' => "Speedboat & kuda di Sarangan\nMakan siang & malam",
+                'meeting' => 'Madiun (stasiun) / Surabaya',
+                'dest' => [1 => ['Telaga Sarangan'], 2 => ['Telaga Ngebel']],
+                'it' => [[1, 'Sarangan', ['Penjemputan di Madiun', 'Sore di Telaga Sarangan', 'Menginap']], [2, 'Ngebel', ['Pagi di Sarangan', 'Telaga Ngebel', 'Antar kembali']]],
+            ],
+            [
+                'name' => 'Air Terjun Sedudo Nganjuk', 'acc' => null, 'days' => 1, 'nights' => 0, 'price' => 400000, 'featured' => false,
+                'summary' => 'Air terjun tinggi di lereng Wilis, trip sehari dari Kediri/Nganjuk.',
+                'description' => 'Trip sehari ke Air Terjun Sedudo dengan jalur pendek dari area parkir. Cocok untuk keluarga.',
+                'includes' => $umum,
+                'excludes' => "Makan",
+                'meeting' => 'Stasiun Nganjuk / Kediri',
+                'dest' => [1 => ['Air Terjun Sedudo']],
+                'it' => [[1, 'Sedudo', ['07.00 Penjemputan', 'Air Terjun Sedudo', '14.00 Kembali']]],
+            ],
+            [
+                'name' => 'De Djawatan & Sunset Pulau Merah', 'acc' => null, 'days' => 1, 'nights' => 0, 'price' => 425000, 'featured' => false,
+                'summary' => 'Hutan trembesi raksasa di Benculuk, ditutup sunset di Pantai Pulau Merah.',
+                'description' => 'Trip santai di Banyuwangi selatan: berjalan di bawah pohon trembesi De Djawatan, lalu ke Pantai Pulau Merah untuk sunset dengan bukit kecil di depan pantai.',
+                'includes' => $umum,
+                'excludes' => "Makan\nSewa payung/kursi pantai",
+                'meeting' => 'Hotel di kota Banyuwangi',
+                'dest' => [1 => ['De Djawatan', 'Pantai Pulau Merah']],
+                'it' => [[1, 'Banyuwangi Selatan', ['11.00 Penjemputan', 'De Djawatan', 'Pantai Pulau Merah', 'Sunset', '20.00 Kembali']]],
+            ],
+            [
+                'name' => 'Pantai Selatan Banyuwangi: Wedi Ireng & Rajegwesi 2D1N', 'acc' => 'Homestay Pulau Merah', 'days' => 2, 'nights' => 1, 'price' => 1050000, 'featured' => false,
+                'summary' => 'Trekking pantai berpasir putih dan teluk nelayan di sisi selatan Banyuwangi.',
+                'description' => 'Hari pertama trekking ringan ke Pantai Wedi Ireng, menginap dekat Pulau Merah. Hari kedua ke Pantai Rajegwesi di gerbang TN Meru Betiri.',
+                'includes' => $umum.$pemandu."\n1 malam homestay\nSarapan",
+                'excludes' => "Perahu ke Wedi Ireng (opsional)\nMakan siang & malam",
+                'meeting' => 'Hotel di kota Banyuwangi',
+                'dest' => [1 => ['Pantai Wedi Ireng'], 2 => ['Pantai Rajegwesi']],
+                'it' => [[1, 'Wedi Ireng', ['Penjemputan pagi', 'Trekking ke Wedi Ireng', 'Menginap']], [2, 'Rajegwesi', ['Pantai Rajegwesi', 'Antar kembali']]],
             ],
         ];
 
@@ -436,24 +579,56 @@ Makan siang & malam",
     private function assignUniqueCovers(array $packages): void
     {
         Storage::disk('public')->deleteDirectory('paket');
-        $used = [];
+        $paketPhotos = database_path('data/photos-paket');
 
+        // 1) Paket yang punya foto khusus (mis. paket Ijen: blue fire, sunrise kawah).
         foreach ($packages as $package) {
-            $candidate = $package->destinations()->whereNotNull('photo')->get()
-                ->sortBy(fn ($d) => [$d->pivot->day, $d->is_hidden_gem ? 1 : 0])
-                ->first(fn ($d) => ! isset($used[$d->photo]))
-                // Semua foto destinasinya sudah jadi sampul paket lain: pakai foto destinasi
-                // lain yang belum terpakai, utamakan kategori yang sama.
-                ?? Destination::whereNotNull('photo')->where('is_addon', false)->get()
-                    ->sortBy(fn ($d) => $package->destinations->pluck('category_id')->contains($d->category_id) ? 0 : 1)
-                    ->first(fn ($d) => ! isset($used[$d->photo]));
-
-            if ($candidate) {
-                $used[$candidate->photo] = true;
+            $file = $paketPhotos.'/'.$package->slug.'.jpg';
+            if (is_file($file)) {
                 $path = 'paket/'.$package->slug.'.jpg';
-                Storage::disk('public')->copy($candidate->photo, $path);
+                Storage::disk('public')->put($path, file_get_contents($file));
                 $package->update(['photo' => $path]);
             }
+        }
+
+        // 2) Paket lain: foto destinasi DI DALAM paket itu, dibagi dengan bipartite matching
+        //    (algoritma Kuhn) supaya sebanyak mungkin paket mendapat foto unik yang sesuai isinya.
+        $rest = collect($packages)->filter(fn ($p) => ! $p->photo)->values();
+        //    Kandidat = file foto utama destinasi + foto galeri tambahan destinasi yang sama
+        //    (photos-galeri/{slug}-{n}.jpg), jadi tetap foto asli lokasi di dalam paket.
+        $options = $rest->map(fn ($p) => $p->destinations()->whereNotNull('photo')->get()
+            ->sortBy(fn ($d) => [$d->pivot->day, $d->is_hidden_gem ? 1 : 0])
+            ->flatMap(fn ($d) => [
+                Storage::disk('public')->path($d->photo),
+                ...glob(database_path("data/photos-galeri/{$d->slug}-*.jpg")),
+            ])->unique()->values()->all())->all();
+
+        $owner = []; // foto => index paket
+        $assign = function (int $i, array &$seen) use (&$assign, &$owner, $options): bool {
+            foreach ($options[$i] as $photo) {
+                if (isset($seen[$photo])) {
+                    continue;
+                }
+                $seen[$photo] = true;
+                if (! isset($owner[$photo]) || $assign($owner[$photo], $seen)) {
+                    $owner[$photo] = $i;
+
+                    return true;
+                }
+            }
+
+            return false;
+        };
+        foreach (array_keys($options) as $i) {
+            $seen = [];
+            $assign($i, $seen);
+        }
+
+        foreach ($owner as $photo => $i) {
+            $package = $rest[$i];
+            $path = 'paket/'.$package->slug.'.jpg';
+            Storage::disk('public')->put($path, file_get_contents($photo));
+            $package->update(['photo' => $path]);
         }
     }
 
@@ -461,19 +636,16 @@ Makan siang & malam",
     /** @return array<int, Addon> */
     private function seedAddons(): array
     {
-        $bromo = $this->dest['Gunung Bromo & Lautan Pasir']->id;
-
         return collect([
-            ['Ekstensi Bromo Sunrise (1 hari)', 'Lanjut ke Bromo: jeep, sunrise Penanjakan, kawah, Pasir Berbisik & Bukit Teletubbies. Termasuk transfer Banyuwangi–Bromo.', 950000, 'orang', $bromo],
-            ['Ekstensi Bromo + Menginap Cemoro Lawang', 'Ekstensi Bromo plus 1 malam hotel di bibir kaldera (Cemara Indah).', 1450000, 'orang', $bromo],
-            ['Dokumentasi Foto & Video', 'Fotografer pendamping + file edit dikirim via Google Drive.', 500000, 'grup', null],
-            ['Drone Footage', 'Video udara 1–2 menit di destinasi utama (jika diizinkan).', 750000, 'grup', null],
+            ['Sewa Kuda Lautan Pasir Bromo', 'Kuda dari parkir jip sampai tangga kawah Bromo (sekali jalan, tarif bisa berubah di lokasi).', 150000, 'orang', $this->dest['Gunung Bromo & Lautan Pasir']->id],
+            ['Ojek/Troli Gunung Ijen', 'Troli dorong naik-turun jalur Ijen untuk yang tidak kuat mendaki.', 400000, 'orang', $this->dest['Kawah Ijen']->id],
+            ['Porter Pendakian Semeru', 'Porter pembawa barang untuk trekking Ranu Kumbolo (maks. 20 kg).', 350000, 'grup', $this->dest['Ranu Kumbolo']->id],
+            ['Sewa Jaket Gunung & Sarung Tangan', 'Untuk Bromo, Ijen, dan Ranu Kumbolo yang suhunya bisa di bawah 5°C.', 50000, 'orang', null],
             ['Sewa Alat Snorkeling Premium', 'Masker full-face + fins + kamera action.', 75000, 'orang', null],
-            ['Ojek Gunung Ijen', 'Ojek/troli naik-turun jalur Ijen untuk yang tidak kuat mendaki.', 400000, 'orang', $this->dest['Kawah Ijen']->id],
-            ['Jemput Bandara/Stasiun Luar Kota', 'Penjemputan dari Bandara Juanda atau Stasiun Surabaya.', 1500000, 'grup', null],
-            ['Antar Jemput Bandara Banyuwangi', 'Jemput & antar Bandara Blimbingsari ke hotel (1 mobil).', 200000, 'grup', null],
-            ['Fotografer Profesional', 'Fotografer pendamping sepanjang trip + 100 foto edit.', 300000, 'grup', null],
-            ['Ekstensi Tumpak Sewu & Madakaripura', 'Tambahan 1 hari ke dua air terjun ikonik Jawa Timur (transport + tiket).', 850000, 'orang', $this->dest['Air Terjun Tumpak Sewu']->id],
+            ['Dokumentasi Foto & Video', 'Fotografer pendamping + file edit dikirim via Google Drive.', 500000, 'grup', null],
+            ['Drone Footage', 'Video udara 1–2 menit di destinasi yang mengizinkan drone.', 750000, 'grup', null],
+            ['Jemput Bandara Juanda / Stasiun Surabaya', 'Penjemputan dari Surabaya ke titik awal paket (1 mobil).', 650000, 'grup', null],
+            ['Jemput Bandara / Stasiun Malang', 'Penjemputan dari Bandara Abdul Rachman Saleh atau Stasiun Malang (1 mobil).', 250000, 'grup', null],
         ])->map(fn ($a) => Addon::create([
             'name' => $a[0], 'description' => $a[1], 'price' => $a[2], 'unit' => $a[3], 'destination_id' => $a[4], 'is_active' => true,
         ]))->all();
@@ -498,8 +670,8 @@ Makan siang & malam",
         ]));
 
         $komentar = [
-            5 => ['Blue fire-nya luar biasa, pemandu sabar banget nemenin.', 'Itinerary rapi, semua tepat waktu. Recommended!', 'Pengalaman terbaik selama di Banyuwangi.', 'Penginapannya bersih dan dekat lokasi, mantap.'],
-            4 => ['Seru, cuma perjalanan ke selatan lumayan jauh.', 'Bagus, makanannya enak. Next mau ambil ekstensi Bromo.', 'Spot fotonya keren-keren, driver ramah.'],
+            5 => ['Blue fire-nya luar biasa, pemandu sabar banget nemenin.', 'Itinerary rapi, semua tepat waktu. Recommended!', 'Pengalaman terbaik selama di Jawa Timur.', 'Penginapannya bersih dan dekat lokasi, mantap.'],
+            4 => ['Seru, cuma perjalanannya lumayan jauh.', 'Bagus, next mau coba paket Bromo.', 'Spot fotonya keren-keren, driver ramah.'],
             3 => ['Cukup oke, tapi cuaca kurang mendukung.', 'Lumayan, semoga jadwal jemput lebih tepat waktu.'],
         ];
         $bukti = 'bukti-bayar/contoh.png';
@@ -539,7 +711,7 @@ Makan siang & malam",
                 'travel_date' => $travel, 'pax' => $pax, 'price_per_pax' => $perPax,
                 'addons_total' => $addonsTotal, 'total_price' => $total,
                 'contact_name' => $user->name, 'contact_phone' => $user->phone,
-                'pickup_point' => ['Stasiun Ketapang', 'Bandara Banyuwangi', 'Hotel di kota Banyuwangi', 'Pelabuhan Ketapang'][mt_rand(0, 3)],
+                'pickup_point' => ['Stasiun Malang', 'Bandara Juanda', 'Stasiun Surabaya Gubeng', 'Hotel di kota Banyuwangi'][mt_rand(0, 3)],
                 'status' => $status,
             ]);
             $order->forceFill(['created_at' => $created, 'updated_at' => $created])->save();
@@ -571,26 +743,6 @@ Makan siang & malam",
         return $admin;
     }
 
-    // ================= Armada sewa mobil =================
-    private function seedVehicles(): void
-    {
-        $rows = [
-            ['Toyota Avanza / Daihatsu Xenia', 'mpv', 6, 550000, 'MPV favorit untuk keluarga kecil. Termasuk driver & BBM dalam kota, 12 jam.'],
-            ['Toyota Innova Reborn', 'mpv', 6, 750000, 'Kabin lega dan nyaman untuk perjalanan jauh (Ijen, Baluran, Pulau Merah).'],
-            ['Toyota Fortuner', 'suv', 6, 1300000, 'SUV tangguh untuk jalur menanjak dan tamu VIP.'],
-            ['Toyota Hiace Commuter', 'minibus', 14, 1200000, 'Minibus untuk rombongan kantor/kampus hingga 14 orang.'],
-            ['Isuzu Elf Long', 'minibus', 18, 1100000, 'Pilihan hemat untuk rombongan besar.'],
-            ['Jeep Hardtop 4x4', 'jeep', 5, 650000, 'Jeep untuk jalur Ijen, Baluran, Kawah Wurung, dan Sukamade.'],
-        ];
-
-        foreach ($rows as [$name, $type, $capacity, $price, $desc]) {
-            Vehicle::create([
-                'name' => $name, 'slug' => Str::slug($name), 'type' => $type, 'capacity' => $capacity,
-                'price_per_day' => $price, 'description' => $desc, 'is_active' => true,
-            ]);
-        }
-    }
-
     // ================= Artikel / tips =================
     private function seedArticles(User $admin): void
     {
@@ -601,35 +753,104 @@ Makan siang & malam",
             ['Open Trip atau Private Trip, Pilih yang Mana?', null, 14,
                 'Bedanya bukan cuma harga. Kenali kelebihan masing-masing sebelum memesan.',
                 "Open trip berarti kamu bergabung dengan peserta lain dalam satu rombongan. Harganya flat per orang dan biasanya paling hemat, cocok untuk solo traveler atau berdua. Kekurangannya: jadwal dan rute sudah ditentukan.\n\nPrivate trip berarti satu kendaraan dan pemandu khusus untuk rombonganmu. Jadwal bisa disesuaikan, berhenti di mana saja untuk foto, dan lebih nyaman untuk keluarga. Harga per orang turun saat jumlah peserta bertambah, jadi rombongan 6–10 orang sering hampir semurah open trip.\n\nDi Explore EastJava, harga private trip ditampilkan per jumlah peserta di halaman paket, dan totalnya langsung dihitung otomatis saat kamu mengisi form pemesanan."],
-            ['Itinerary 3 Hari di Banyuwangi: Gunung, Laut, Savana', 'Taman Nasional Baluran (Savana Bekol)', 9,
-                'Contoh rute 3 hari 2 malam yang paling efisien untuk kunjungan pertama ke Banyuwangi.',
-                "Hari 1: mulai dari selatan. Pagi di hutan trembesi De Djawatan, siang menyeberang ke Green Island dari Pantai Mustika, lalu sunset di Pulau Merah.\n\nHari 2: laut utara. Snorkeling di Pulau Menjangan dan Pulau Tabuhan, sorenya jeep ke Savana Bekol di Taman Nasional Baluran. Tidur lebih awal.\n\nHari 3: berangkat tengah malam ke Kawah Ijen untuk blue fire dan sunrise. Siang istirahat atau langsung pulang lewat Stasiun Ketapang.\n\nPunya waktu ekstra? Tambahkan ekstensi Bromo atau Tumpak Sewu di hari ke-4."],
-            ['7 Kuliner Khas Banyuwangi yang Wajib Dicoba', 'Taman Blambangan', 5,
-                'Dari sego tempong yang pedas sampai rujak soto yang unik, ini daftar kuliner wajib setelah trip.',
-                "1. Sego tempong: nasi dengan sambal super pedas, lalapan, dan lauk goreng.\n2. Rujak soto: perpaduan rujak cingur dan kuah soto daging.\n3. Pecel pitik: ayam kampung bakar suwir dengan parutan kelapa khas Osing.\n4. Sego cawuk: nasi dengan kuah pindang dan parutan kelapa muda untuk sarapan.\n5. Pindang koyong: ikan pindang berkuah asam pedas.\n6. Bagiak: kue kering keras dari tepung sagu, oleh-oleh klasik.\n7. Kopi Osing: seduh langsung di Kemiren atau Gombengsari.\n\nSebagian besar bisa ditemukan di sekitar Taman Blambangan saat sore hari."],
-            ['Waktu Terbaik ke Baluran, Ijen, dan Bromo', 'Gunung Bromo & Lautan Pasir', 2,
-                'Musim kemarau vs musim hujan: kapan savana menguning, kapan Bromo paling cerah.',
-                "Musim kemarau (Mei–Oktober) adalah waktu terbaik untuk Ijen dan Bromo karena langit cerah dan peluang sunrise sempurna lebih besar. Savana Baluran berubah kuning keemasan seperti di Afrika.\n\nMusim hujan (November–April) membuat Baluran dan Bukit Teletubbies Bromo menghijau, cocok untuk foto. Namun jalur Ijen kadang ditutup saat cuaca buruk dan laut selatan bergelombang tinggi.\n\nHindari libur panjang jika ingin suasana sepi, karena tiket kawasan Bromo lebih mahal di akhir pekan dan hari libur."],
+            ['Panduan Sunrise Bromo: Penanjakan, Jip, dan Tiket', 'Penanjakan 1 (Sunrise Point)', 9,
+                'Jam berangkat, pilihan titik kumpul, dan apa yang perlu disiapkan untuk sunrise Bromo.',
+                "Sunrise Bromo dilihat dari Penanjakan 1 atau bukit-bukit di sekitarnya. Jip biasanya berangkat sekitar pukul 03.00 dari Cemoro Lawang (Probolinggo) atau Tumpang (Malang), karena kendaraan pribadi tidak boleh masuk lautan pasir.\n\nSuhu dini hari bisa di bawah 10°C, bahkan mendekati 0°C di musim kemarau. Bawa jaket tebal, sarung tangan, dan kupluk.\n\nSetelah sunrise, jip turun ke lautan pasir. Dari parkir jip ke tangga kawah sekitar 1,5 km, bisa jalan kaki atau naik kuda. Tiket kawasan TN Bromo Tengger Semeru dibeli secara daring dan harganya berbeda untuk hari kerja dan akhir pekan, jadi cek situs resmi sebelum berangkat.\n\nKawasan bisa ditutup saat upacara adat Yadnya Kasada atau saat aktivitas vulkanik meningkat."],
+            ['Mendaki ke Ranu Kumbolo: Kuota, Izin, dan Persiapan', 'Ranu Kumbolo', 6,
+                'Ranu Kumbolo bukan tempat piknik biasa: ada kuota, izin, dan aturan yang wajib dipatuhi.',
+                "Ranu Kumbolo berada di jalur pendakian Gunung Semeru, sekitar 10 km dari Ranu Pani. Pendakian memerlukan izin (SIMAKSI) yang dipesan daring, surat keterangan sehat, dan mengikuti kuota harian.\n\nJalur bisa ditutup sewaktu-waktu, misalnya saat musim hujan, kebakaran hutan, atau saat status Gunung Semeru naik. Selalu cek pengumuman resmi Balai Besar TN Bromo Tengger Semeru sebelum berangkat.\n\nBawa sampahmu turun kembali. Danau ini adalah sumber air pendaki, jadi jangan mandi atau mencuci dengan sabun di danau."],
+            ['Waktu Terbaik ke Bromo, Ijen, dan Pantai Selatan', 'Taman Nasional Baluran (Savana Bekol)', 2,
+                'Musim kemarau vs musim hujan: kapan Bromo paling cerah, kapan savana menghijau.',
+                "Musim kemarau (sekitar Mei–Oktober) adalah waktu terbaik untuk Bromo, Ijen, dan Semeru karena langit lebih cerah dan peluang sunrise bagus lebih besar. Savana Baluran berubah kuning keemasan.\n\nMusim hujan (sekitar November–April) membuat Bukit Teletubbies Bromo dan Kawah Wurung menghijau. Namun jalur Ijen dan Semeru kadang ditutup saat cuaca buruk, air terjun bisa keruh, dan ombak pantai selatan lebih tinggi.\n\nHindari libur panjang jika ingin suasana sepi. Akhir pekan di Bromo dan Tumpak Sewu bisa sangat ramai."],
+            ['Turun ke Dasar Tumpak Sewu: Jalur, Persiapan, dan Waktu Terbaik', 'Air Terjun Tumpak Sewu', 30,
+                'Tumpak Sewu bisa dinikmati dari atas atau turun ke dasar. Ini yang perlu kamu tahu sebelum memilih.',
+                "Tumpak Sewu di perbatasan Lumajang dan Malang punya dua cara menikmati: dari panorama di atas tebing, atau turun ke dasar lembah. Jalur ke dasar curam, licin, dan memakai tangga serta pegangan tali di beberapa bagian.\n\nPakai sandal gunung atau sepatu bersol karet, bawa kantong kedap air untuk ponsel, dan siapkan baju ganti karena cipratan air sangat deras. Turun ke dasar sebaiknya bersama pemandu lokal.\n\nWaktu terbaik adalah pagi hari saat cuaca cerah. Saat hujan deras, jalur ke dasar bisa ditutup demi keamanan. Dari dasar, banyak pengunjung lanjut ke Goa Tetes yang lokasinya berdekatan."],
+            ['Snorkeling di Pantai Tiga Warna: Aturan Konservasi yang Wajib Diikuti', 'Pantai Tiga Warna', 26,
+                'Pantai Tiga Warna di Malang selatan adalah kawasan konservasi. Kunjungan dibatasi dan wajib didampingi pemandu.',
+                "Pantai Tiga Warna berada di kawasan konservasi Clungup (Sendang Biru, Malang). Nama 'tiga warna' berasal dari gradasi air laut yang terlihat berbeda di tiap kedalaman.\n\nPengelola membatasi jumlah dan durasi kunjungan, mewajibkan pemandu, dan memeriksa barang bawaan yang berpotensi menjadi sampah. Sampah yang dibawa masuk harus dibawa keluar lagi.\n\nSaat snorkeling, jangan menginjak atau menyentuh karang. Reservasi sebaiknya dilakukan jauh hari, terutama untuk akhir pekan."],
+            ['Safari Savana Bekol di Taman Nasional Baluran', 'Pantai Bama', 18,
+                'Baluran dijuluki "Africa van Java". Tips melihat satwa liar dan menikmati Pantai Bama.',
+                "Taman Nasional Baluran di Situbondo terkenal dengan Savana Bekol berlatar Gunung Baluran. Di musim kemarau rumputnya menguning sehingga suasananya mirip savana Afrika.\n\nSatwa yang sering terlihat antara lain rusa, kerbau liar, monyet ekor panjang, dan berbagai burung. Waktu terbaik melihat satwa adalah pagi dan sore hari.\n\nDari Bekol, jalan berlanjut ke Pantai Bama yang tenang, cocok untuk istirahat. Jaga jarak dengan satwa dan jangan memberi makan monyet."],
+            ['Gili Labak: Pulau Kecil Berair Jernih di Ujung Timur Madura', 'Gili Labak', 12,
+                'Cara ke Gili Labak dari Surabaya, berapa lama perjalanan perahu, dan apa yang perlu dibawa.',
+                "Gili Labak adalah pulau kecil di Kabupaten Sumenep yang terkenal dengan pasir putih dan air jernih untuk snorkeling.\n\nDari Surabaya, perjalanan darat melewati Jembatan Suramadu menuju Sumenep, lalu dilanjutkan dengan perahu nelayan. Lama penyeberangan tergantung titik keberangkatan dan kondisi laut.\n\nFasilitas di pulau terbatas, jadi bawa air minum, sunblock, dan uang tunai secukupnya. Hindari berangkat saat ombak tinggi dan ikuti arahan nakhoda perahu."],
+            ['Pantai Klayar dan Pesona Karst Pacitan', 'Pantai Klayar', 8,
+                'Batu karang raksasa, "seruling samudra", dan pantai-pantai cantik di pesisir selatan Pacitan.',
+                "Pacitan berada di ujung barat daya Jawa Timur dan dikenal sebagai daerah karst. Pantai Klayar punya batu karang besar dan celah karang yang kadang mengeluarkan semburan air saat ombak besar, dijuluki 'seruling samudra'.\n\nOmbak pantai selatan kuat. Jangan berenang jauh dan hindari berdiri terlalu dekat dengan tepi karang.\n\nDalam satu hari, Klayar bisa dipadukan dengan Pantai Srau dan Gua Tabuhan yang lokasinya masih satu jalur."],
+            ['Kawah Wurung: Bukit Hijau Tanpa Kawah di Bondowoso', 'Kawah Wurung', 4,
+                'Tidak ada kawah di Kawah Wurung. Yang ada justru perbukitan savana hijau yang luas.',
+                "Kawah Wurung berada di dataran tinggi Ijen sisi Bondowoso. Namanya berarti 'kawah yang gagal', karena bentuknya cekungan berbukit tanpa aktivitas kawah.\n\nDi musim hujan perbukitannya hijau, sedangkan di musim kemarau rumputnya kecokelatan. Sunrise dan sore hari adalah waktu terbaik untuk foto.\n\nKawah Wurung sering digabung dengan pendakian Kawah Ijen karena lokasinya searah."],
+            ['Melihat Penyu Bertelur di Sukamade, Meru Betiri', 'Pantai Sukamade (Konservasi Penyu)', 1,
+                'Perjalanan off-road ke pantai konservasi penyu di Taman Nasional Meru Betiri.',
+                "Pantai Sukamade di Taman Nasional Meru Betiri adalah lokasi pendaratan penyu, termasuk penyu hijau. Petugas konservasi memantau penyu bertelur di malam hari dan merawat telur sampai menetas.\n\nPerjalanan ke Sukamade menempuh jalan rusak dan menyeberang sungai, sehingga biasanya memakai jip 4x4. Saat menunggu penyu, ikuti instruksi petugas: tidak memakai senter terang dan tidak memakai flash kamera.\n\nMelihat penyu bertelur tidak bisa dijamin karena tergantung musim dan kondisi alam."],
+            ['Air Terjun Madakaripura: Tirai Air di Tebing Probolinggo', 'Air Terjun Madakaripura', 3,
+                'Air terjun di ujung ngarai sempit dekat Bromo. Siapkan diri untuk basah kuyup.',
+                "Madakaripura berada di Kecamatan Lumbang, Probolinggo, dan sering digabung dengan trip Bromo. Air terjun utama berada di ujung ngarai sempit, sehingga dari tebing di sekelilingnya turun tirai-tirai air seperti hujan.\n\nDari area parkir, perjalanan dilanjutkan dengan berjalan kaki menyusuri sungai dan bebatuan. Bawa jas hujan atau baju ganti, dan simpan ponsel di kantong kedap air.\n\nSaat musim hujan debit air besar dan jalur bisa ditutup karena risiko banjir bandang. Ikuti arahan pemandu dan pengelola setempat."],
+            ['Pantai Papuma: Tanjung Karang dan Pasir Putih di Jember', 'Pantai Papuma', 5,
+                'Papuma dikenal dengan batu karang besar di tepi pantai dan sunset dari Bukit Siti Hinggil.',
+                "Pantai Papuma berada di Kecamatan Wuluhan, Jember. Pantainya berpasir putih dengan beberapa batu karang besar yang menjadi ikon foto, dan perahu nelayan sering bersandar di sisi pantai.\n\nUntuk pemandangan dari atas, naik ke Bukit Siti Hinggil di dekat pantai. Sunset dari sana menjadi favorit pengunjung.\n\nOmbak pantai selatan bisa kuat. Berenanglah hanya di area yang aman dan perhatikan rambu dari petugas."],
+            ['Teluk Hijau Banyuwangi: Cara ke Sana dan Tips Berkunjung', 'Teluk Hijau (Green Bay)', 7,
+                'Teluk berair hijau toska di TN Meru Betiri, bisa dicapai lewat trekking atau perahu.',
+                "Teluk Hijau atau Green Bay berada di kawasan Taman Nasional Meru Betiri, Banyuwangi. Warna airnya hijau toska dengan pasir putih dan air terjun kecil di salah satu sisinya.\n\nAda dua cara ke sana: trekking melewati hutan dari Pantai Rajegwesi, atau menyewa perahu nelayan. Jalur trekking cukup naik-turun, jadi pakai alas kaki yang nyaman.\n\nKarena berada di kawasan taman nasional, bawa kembali semua sampahmu. Perhatikan kondisi ombak sebelum berenang."],
+            ['Telaga Sarangan: Danau Sejuk di Kaki Gunung Lawu', 'Telaga Sarangan', 10,
+                'Danau pegunungan di Magetan, cocok untuk liburan keluarga yang ingin udara dingin.',
+                "Telaga Sarangan berada di Kecamatan Plaosan, Magetan, di lereng Gunung Lawu. Udaranya sejuk sepanjang tahun, terutama pagi dan malam.\n\nAktivitas yang populer adalah berkeliling telaga dengan speedboat atau menunggang kuda. Penginapan tersedia di sekitar telaga, jadi bisa menikmati suasana pagi saat kabut masih turun.\n\nSarangan bisa digabung dengan Telaga Ngebel di Ponorogo dalam satu trip dua hari."],
+            ['De Djawatan: Hutan Trembesi Raksasa di Banyuwangi', 'De Djawatan', 16,
+                'Pohon trembesi tua dengan cabang penuh tanaman paku, jadi latar foto yang teduh.',
+                "De Djawatan berada di Benculuk, Kecamatan Cluring, Banyuwangi. Kawasan ini dulunya tempat penimbunan kayu dan kini dikenal karena deretan pohon trembesi besar yang cabangnya dipenuhi tanaman paku dan lumut.\n\nWaktu terbaik berkunjung adalah pagi atau sore saat cahaya matahari masuk dari sela-sela daun. Area ini datar, jadi cocok untuk semua umur.\n\nDe Djawatan searah dengan jalan menuju pantai-pantai selatan Banyuwangi, sehingga bisa dipadukan dengan Pantai Pulau Merah dalam satu hari."],
+            ['Snorkeling di Bangsring Underwater, Banyuwangi', 'Bangsring Underwater', 22,
+                'Wisata bahari yang dikelola nelayan setempat, dekat Selat Bali.',
+                "Bangsring Underwater berada di Kecamatan Wongsorejo, Banyuwangi utara, menghadap Selat Bali. Kawasan ini dikelola kelompok nelayan setempat yang juga menjaga terumbu karang.\n\nSelain snorkeling di dekat pantai, pengunjung bisa menyewa perahu ke Pulau Tabuhan atau Pulau Menjangan yang lebih jauh.\n\nIkuti aturan dasar snorkeling: jangan menginjak atau mengambil karang, pakai pelampung jika belum mahir berenang, dan dengarkan arahan pemandu."],
+            ['Gua Tabuhan Pacitan: Gua yang Batunya Bisa Berbunyi', 'Gua Tabuhan', 24,
+                'Gua karst di Pacitan yang terkenal dengan stalaktit yang berbunyi saat dipukul.',
+                "Gua Tabuhan berada di Kecamatan Punung, Pacitan. Namanya berasal dari kata 'tabuh' karena beberapa stalaktit di dalamnya mengeluarkan bunyi seperti gamelan saat dipukul oleh pemandu setempat.\n\nGua ini termasuk mudah ditelusuri, tetapi lantainya bisa licin. Pakai alas kaki yang tidak licin dan bawa senter.\n\nLokasinya searah dengan pantai-pantai Pacitan seperti Klayar dan Srau, sehingga cocok dijadikan satu rute."],
+            ['Pasir Berbisik: Lautan Pasir Bromo di Siang Hari', 'Pasir Berbisik', 28,
+                'Kenapa disebut berbisik, kapan waktu terbaik, dan apa yang perlu disiapkan di lautan pasir.',
+                "Pasir Berbisik adalah sebutan untuk bagian lautan pasir di kaldera Tengger, Bromo. Saat angin bertiup, butiran pasir yang terbawa angin menimbulkan suara desir halus.\n\nKebanyakan trip Bromo melewati Pasir Berbisik setelah sunrise dan kunjungan ke kawah. Siang hari angin bisa membawa debu pasir, jadi bawa masker dan kacamata.\n\nKendaraan pribadi tidak disarankan masuk ke lautan pasir. Gunakan jip 4x4 bersama pengemudi lokal yang hafal jalurnya."],
         ];
 
+        $credits = json_decode((string) @file_get_contents(database_path('data/photo-credits.json')), true) ?: [];
+
         foreach ($articles as [$title, $destination, $daysAgo, $excerpt, $body]) {
+            // Sampul khusus artikel (foto Commons) jika ada; kreditnya ditulis di akhir artikel.
+            $slug = Str::slug($title);
+            $cover = null;
+            $file = database_path("data/photos-artikel/{$slug}.jpg");
+            if (is_file($file)) {
+                $cover = "artikel/{$slug}.jpg";
+                Storage::disk('public')->put($cover, file_get_contents($file));
+                if ($credit = $credits["artikel/{$slug}"] ?? null) {
+                    $body .= "
+
+Foto sampul: \"{$credit['title']}\" oleh {$credit['author']} ({$credit['license']}), via Wikimedia Commons.";
+                }
+            }
+
             Article::create([
                 'user_id' => $admin->id,
                 'destination_id' => $destination ? $this->dest[$destination]->id : null,
-                'title' => $title, 'slug' => Str::slug($title),
+                'title' => $title, 'slug' => $slug, 'cover' => $cover,
                 'excerpt' => $excerpt, 'body' => $body,
                 'published_at' => now()->subDays($daysAgo),
             ]);
         }
     }
 
+    // ================= Foto galeri tambahan =================
+    /** Foto kedua/ketiga destinasi (kredit di photo-credits.json, kunci "galeri/{slug}-{n}"). */
+    private function seedGallery(): void
+    {
+        Storage::disk('public')->deleteDirectory('galeri');
+        foreach (glob(database_path('data/photos-galeri/*.jpg')) as $file) {
+            Storage::disk('public')->put('galeri/'.basename($file), file_get_contents($file));
+        }
+    }
+
     // ================= Pesan masuk (contoh) =================
     private function seedMessages(): void
     {
-        $vehicle = Vehicle::where('type', 'minibus')->first();
-
-        Message::create(['name' => 'Hendra Wijaya', 'phone' => '081234567001', 'subject' => 'sewa', 'vehicle_id' => $vehicle->id, 'date_needed' => today()->addDays(10), 'body' => 'Mau sewa Hiace 2 hari untuk rombongan kantor 12 orang, Ijen dan Baluran.']);
-        Message::create(['name' => 'Laras Ayu', 'phone' => '081234567002', 'email' => 'laras@contoh.test', 'subject' => 'custom', 'body' => 'Kami 25 mahasiswa, mau study tour budaya Osing 2 hari. Bisa dibuatkan paket custom?']);
+        Message::create(['name' => 'Hendra Wijaya', 'phone' => '081234567001', 'subject' => 'kerjasama', 'body' => 'Kami pengelola homestay di Ranu Pani. Apakah bisa menjadi penginapan mitra untuk paket Semeru?']);
+        Message::create(['name' => 'Laras Ayu', 'phone' => '081234567002', 'email' => 'laras@contoh.test', 'subject' => 'custom', 'body' => 'Kami 25 mahasiswa, mau trip Bromo dan Tumpak Sewu 2 hari. Bisa dibuatkan paket custom?']);
         Message::create(['name' => 'Tono', 'phone' => '081234567003', 'subject' => 'umum', 'body' => 'Apakah open trip Ijen tetap jalan kalau hujan?', 'read_at' => now()->subDay()]);
     }
 }

@@ -11,7 +11,6 @@ use App\Models\Order;
 use App\Models\Package;
 use App\Models\Payment;
 use App\Models\User;
-use App\Models\Vehicle;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -75,7 +74,7 @@ class WisataFlowTest extends TestCase
 
     public function test_halaman_publik_bisa_dibuka(): void
     {
-        foreach (['/', '/destinasi', '/destinasi/kawah-ijen', '/paket', '/paket/ijen-2d1n', '/penginapan', '/sewa-mobil', '/galeri', '/artikel', '/kontak'] as $url) {
+        foreach (['/', '/destinasi', '/destinasi/kawah-ijen', '/paket', '/paket/ijen-2d1n', '/penginapan', '/galeri', '/artikel', '/kontak'] as $url) {
             $this->get($url)->assertOk();
         }
     }
@@ -189,20 +188,5 @@ class WisataFlowTest extends TestCase
         $this->assertTrue($package->isOpenTrip());
         $this->assertSame(1, $package->destinations()->first()->pivot->day);
         $this->assertSame(250000, $package->priceFor(3));
-    }
-
-    public function test_form_kontak_sewa_mobil_wajib_pilih_mobil(): void
-    {
-        $vehicle = Vehicle::create(['name' => 'Avanza', 'slug' => 'avanza', 'type' => 'mpv', 'capacity' => 6, 'price_per_day' => 550000, 'is_active' => true]);
-
-        $this->post('/kontak', ['name' => 'Rina', 'phone' => '081234567890', 'subject' => 'sewa', 'body' => 'Mau sewa 2 hari ya'])
-            ->assertSessionHasErrors(['vehicle_id', 'date_needed']);
-
-        $this->post('/kontak', [
-            'name' => 'Rina', 'phone' => '081234567890', 'subject' => 'sewa', 'vehicle_id' => $vehicle->id,
-            'date_needed' => today()->addDays(3)->toDateString(), 'body' => 'Mau sewa 2 hari ya',
-        ])->assertRedirect();
-
-        $this->assertSame(1, Message::count());
     }
 }

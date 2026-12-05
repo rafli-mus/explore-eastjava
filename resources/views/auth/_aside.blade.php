@@ -10,7 +10,7 @@
         <div>
             <p class="font-display text-4xl leading-tight font-semibold">{!! $headline !!}</p>
             <ul class="mt-8 space-y-3 text-white/85">
-                @foreach (['Paket lengkap: penginapan, transport, tiket', 'Bayar DP 30% dulu, sisanya sebelum berangkat', 'Bisa tambah ekstensi sunrise Bromo'] as $point)
+                @foreach (['Paket lengkap: penginapan, transport, tiket', 'Bayar DP 30% dulu, sisanya sebelum berangkat', 'Bromo, Ijen, Semeru, sampai pulau-pulau Madura'] as $point)
                     <li class="flex items-center gap-3">
                         <span class="grid size-6 place-items-center rounded-full bg-sun text-xs font-bold text-brand-950">✓</span>
                         {{ $point }}
@@ -18,6 +18,6 @@
                 @endforeach
             </ul>
         </div>
-        <p class="text-xs text-white/60">Kawah Ijen, Banyuwangi</p>
+        <p class="text-xs text-white/60">Foto: Kawah Ijen, Banyuwangi (Wikimedia Commons)</p>
     </div>
 </div>

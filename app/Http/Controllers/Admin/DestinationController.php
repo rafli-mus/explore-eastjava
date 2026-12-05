@@ -31,7 +31,6 @@ class DestinationController extends Controller
         if ($request->filled('jenis')) {
             match ($request->input('jenis')) {
                 'tersembunyi' => $query->where('is_hidden_gem', true),
-                'luar' => $query->where('is_addon', true),
                 'nonaktif' => $query->where('is_active', false),
                 default => null,
             };
@@ -46,7 +45,7 @@ class DestinationController extends Controller
     public function create()
     {
         return view('admin.destinations.form', [
-            'destination' => new Destination(['kabupaten' => 'Banyuwangi', 'is_active' => true]),
+            'destination' => new Destination(['is_active' => true]),
             'categories' => Category::orderBy('name')->get(),
         ]);
     }
@@ -141,7 +140,6 @@ class DestinationController extends Controller
 
         $validated['slug'] = Str::slug($validated['name']);
         $validated['is_hidden_gem'] = $request->boolean('is_hidden_gem');
-        $validated['is_addon'] = $request->boolean('is_addon');
         $validated['is_active'] = $request->boolean('is_active');
 
         return $validated;

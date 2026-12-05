@@ -20,6 +20,5 @@
                 <div class="card col-span-full rounded-3xl p-12 text-center text-slate-500">Artikel tidak ditemukan.</div>
             @endforelse
         </div>
-        <div class="mt-10">{{ $articles->links() }}</div>
     </section>
 @endsection

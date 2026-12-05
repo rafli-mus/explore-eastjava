@@ -6,9 +6,7 @@
         @if ($destination->is_hidden_gem)
             <span class="chip bg-sun text-brand-950">Tersembunyi</span>
         @endif
-        @if ($destination->is_addon)
-            <span class="chip bg-white/90 text-brand-800">{{ $destination->kabupaten }}</span>
-        @endif
+        <span class="chip bg-white/90 text-brand-800">{{ $destination->kabupaten }}</span>
     </div>
     <div class="absolute inset-x-0 bottom-0 p-5 text-white">
         <p class="text-[11px] font-semibold tracking-widest text-white/70 uppercase">{{ $destination->category?->name }}</p>

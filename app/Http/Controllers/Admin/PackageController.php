@@ -114,7 +114,7 @@ class PackageController extends Controller
     {
         return [
             'package' => $package,
-            'destinations' => Destination::with('category')->orderBy('is_addon')->orderBy('name')->get(),
+            'destinations' => Destination::with('category')->orderBy('name')->get(),
             'accommodations' => Accommodation::orderBy('name')->get(),
             // destination_id => hari ke-berapa (untuk mencentang pilihan lama)
             'selected' => old('days', $package->destinations->pluck('pivot.day', 'id')->all()),

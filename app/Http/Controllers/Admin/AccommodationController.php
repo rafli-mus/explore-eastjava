@@ -36,7 +36,7 @@ class AccommodationController extends Controller
     public function create()
     {
         return view('admin.accommodations.form', [
-            'accommodation' => new Accommodation(['kabupaten' => 'Banyuwangi', 'is_active' => true]),
+            'accommodation' => new Accommodation(['is_active' => true]),
             'types' => Accommodation::TYPES,
         ]);
     }

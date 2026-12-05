@@ -3,7 +3,7 @@
 @section('title', 'Pesan Masuk')
 
 @section('content')
-    @include('partials.admin-head', ['title' => 'Pesan Masuk', 'subtitle' => 'Dari form kontak: pertanyaan, trip custom, sewa mobil.'])
+    @include('partials.admin-head', ['title' => 'Pesan Masuk', 'subtitle' => 'Dari form kontak: pertanyaan, trip custom, kerja sama.'])
 
     <form method="GET" class="card mt-6 grid gap-3 p-4 md:grid-cols-[2fr_1fr_1fr_auto]">
         <input type="search" name="q" value="{{ request('q') }}" placeholder="Nama, no. HP, isi pesan…" class="input">
@@ -27,9 +27,6 @@
                     <div>
                         <p class="font-semibold text-slate-900">{{ $m->name }} <span class="chip ml-1 bg-brand-50 text-brand-700">{{ $m->subjectLabel() }}</span></p>
                         <p class="text-xs text-slate-500">{{ $m->phone }} @if ($m->email) · {{ $m->email }} @endif · {{ $m->created_at->diffForHumans() }}</p>
-                        @if ($m->vehicle)
-                            <p class="mt-1 text-xs font-semibold text-amber-700">Sewa {{ $m->vehicle->name }} · {{ $m->date_needed?->translatedFormat('j F Y') }}</p>
-                        @endif
                     </div>
                     <div class="flex gap-2">
                         <a href="https://wa.me/{{ preg_replace('/^0/', '62', preg_replace('/\D/', '', $m->phone)) }}" target="_blank" rel="noopener" class="btn btn-sm bg-[#25D366] text-white">Balas WA</a>

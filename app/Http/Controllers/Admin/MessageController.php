@@ -7,13 +7,13 @@ use App\Models\Message;
 use Illuminate\Http\Request;
 
 /**
- * Kotak masuk pesan dari form kontak (pertanyaan, trip custom, sewa mobil).
+ * Kotak masuk pesan dari form kontak (pertanyaan, trip custom, kerja sama).
  */
 class MessageController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Message::with('vehicle');
+        $query = Message::query();
 
         if ($request->filled('subject')) {
             $query->where('subject', $request->input('subject'));

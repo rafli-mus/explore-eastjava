@@ -6,8 +6,9 @@
         ['Berapa DP yang harus dibayar?', 'Minimal '.config('wisata.dp_percent').'% dari total, atau boleh langsung lunas. Sisa pembayaran dilunasi sebelum hari keberangkatan.'],
         ['Kalau tidak bayar dalam '.config('wisata.payment_deadline_hours').' jam?', 'Pesanan tanpa bukti bayar akan dibatalkan otomatis oleh sistem. Kamu bisa memesan ulang kapan saja.'],
         ['Apakah bisa batal?', 'Bisa, gratis, selama belum ada pembayaran yang diverifikasi. Setelah DP diverifikasi, hubungi admin untuk pembatalan atau reschedule.'],
-        ['Apakah pendakian Ijen aman untuk anak dan lansia?', 'Jalur Ijen ±3 km menanjak. Tersedia add-on ojek/troli Ijen. Pengelola mewajibkan surat keterangan sehat dan jalur bisa ditutup saat gas belerang tinggi.'],
-        ['Bisa sekalian ke Bromo?', 'Bisa. Tambahkan add-on Ekstensi Bromo (atau Tumpak Sewu & Madakaripura) saat mengisi form pemesanan paket apa pun.'],
+        ['Apakah pendakian Ijen aman untuk anak dan lansia?', 'Jalur Ijen ±3 km menanjak. Tersedia add-on troli Ijen. Pengelola mewajibkan surat keterangan sehat dan jalur bisa ditutup saat gas belerang tinggi.'],
+        ['Bisa gabung Bromo dan Ijen sekaligus?', 'Bisa. Pilih paket overland (Bromo–Ijen atau Tumpak Sewu–Bromo–Ijen), atau minta trip custom lewat halaman kontak.'],
+        ['Apakah ini agen perjalanan sungguhan?', 'Bukan. Explore EastJava adalah proyek demo (tugas kuliah). Foto destinasi asli dari Wikimedia Commons dengan kredit, harga adalah estimasi, sedangkan akun, pesanan, dan ulasan adalah data contoh.'],
         ['Apakah harga di website sudah pasti?', 'Harga adalah estimasi dan bisa berubah saat musim libur. Harga final tercatat di pesananmu saat dibuat dan tidak berubah setelahnya.'],
     ];
 @endphp

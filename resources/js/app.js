@@ -177,14 +177,6 @@ if (packageForm) {
     });
 }
 
-// Form kontak: field mobil & tanggal hanya muncul jika keperluan = sewa mobil.
-const contactForm = document.querySelector('[data-contact-form]');
-if (contactForm) {
-    const subject = contactForm.querySelector('[name=subject]');
-    const rental = contactForm.querySelector('[data-rental-fields]');
-    subject.addEventListener('change', () => rental.classList.toggle('hidden', subject.value !== 'sewa'));
-}
-
 // Slideshow hero beranda: ganti foto tiap 6 detik, bisa diklik lewat titik.
 const slideshow = document.querySelector('[data-slideshow]');
 if (slideshow) {
@@ -248,69 +240,6 @@ if (navbar) {
     };
     window.addEventListener('scroll', solid, { passive: true });
     solid();
-}
-
-// ---------------------------------------------------------------------------
-// Peta Leaflet: <div data-map='[{"name":"..","lat":..,"lng":..,"url":".."}]' data-zoom="10">
-// Dimuat hanya jika halaman punya peta (dynamic import) supaya halaman lain tetap ringan.
-// ---------------------------------------------------------------------------
-const maps = document.querySelectorAll('[data-map]');
-if (maps.length) {
-    Promise.all([import('leaflet'), import('leaflet/dist/leaflet.css')]).then(([{ default: L }]) => {
-        maps.forEach((el) => {
-            const points = JSON.parse(el.dataset.map);
-            const map = L.map(el, { scrollWheelZoom: false }).setView([-8.3, 114.2], Number(el.dataset.zoom || 9));
-            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                maxZoom: 18,
-                attribution: '&copy; OpenStreetMap',
-            }).addTo(map);
-
-            const makeIcon = (color = '#0b7d73') => L.divIcon({
-                className: '',
-                html: `<span style="display:block;width:18px;height:18px;border-radius:9999px;background:${color};border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)"></span>`,
-                iconSize: [18, 18],
-                iconAnchor: [9, 9],
-            });
-
-            const markers = points.map((p) => {
-                const photo = p.photo
-                    ? `<img src="${p.photo}" alt="" style="display:block;width:220px;height:120px;object-fit:cover;border-radius:12px;margin-bottom:8px">`
-                    : '';
-                const popup = p.url
-                    ? `${photo}<strong>${p.name}</strong><br><small>${p.category}${p.ticket ? ' · Tiket ' + p.ticket : ''}</small><br><a href="${p.url}">Lihat detail →</a>`
-                    : `<strong>${p.name}</strong>`;
-                const marker = L.marker([p.lat, p.lng], { icon: makeIcon(p.color) }).bindPopup(popup, { maxWidth: 240 }).addTo(map);
-                marker.category = p.category;
-                return marker;
-            });
-
-            // Tombol filter kategori: <div data-map-filters="id-peta"><button data-map-filter="Pantai">
-            document.querySelectorAll(`[data-map-filters="${el.id}"] [data-map-filter]`).forEach((button, _, all) => {
-                button.addEventListener('click', () => {
-                    const wanted = button.dataset.mapFilter;
-                    const shown = markers.filter((m) => {
-                        const visible = !wanted || m.category === wanted;
-                        visible ? m.addTo(map) : m.remove();
-                        return visible;
-                    });
-                    all.forEach((b) => {
-                        const active = b === button;
-                        b.classList.toggle('bg-brand-700', active);
-                        b.classList.toggle('text-white', active);
-                        b.classList.toggle('bg-white', !active);
-                        b.classList.toggle('text-slate-600', !active);
-                    });
-                    if (shown.length) map.fitBounds(L.featureGroup(shown).getBounds().pad(0.2), { maxZoom: 12 });
-                });
-            });
-
-            if (markers.length > 1) {
-                map.fitBounds(L.featureGroup(markers).getBounds().pad(0.15));
-            } else if (markers.length === 1) {
-                map.setView(markers[0].getLatLng(), Number(el.dataset.zoom || 11));
-            }
-        });
-    });
 }
 
 // ---------------------------------------------------------------------------
@@ -400,7 +329,7 @@ if (weather) {
     const spots = JSON.parse(weather.dataset.weather);
     const codes = [
         [[0], '☀️', 'Cerah'], [[1, 2], '🌤️', 'Cerah berawan'], [[3], '☁️', 'Berawan'],
-        [[45, 48], '🌫️', 'Berkabut'], [[51, 53, 55, 56, 57], '🌦️', 'Gerimis'],
+        [[45, 48], '☁️', 'Berkabut'], [[51, 53, 55, 56, 57], '🌦️', 'Gerimis'],
         [[61, 63, 65, 66, 67, 80, 81, 82], '🌧️', 'Hujan'], [[95, 96, 99], '⛈️', 'Badai petir'],
     ];
     const describe = (code) => codes.find(([list]) => list.includes(code)) ?? [[], '🌡️', 'Tidak diketahui'];
@@ -420,3 +349,104 @@ if (weather) {
         })
         .catch(() => weather.querySelectorAll('[data-w="label"]').forEach((el) => (el.textContent = 'Cuaca tidak bisa dimuat')));
 }
+
+// ---------------------------------------------------------------------------
+// Google Maps embed: klik destinasi di daftar -> iframe pindah ke lokasinya.
+// ---------------------------------------------------------------------------
+document.querySelectorAll('[data-gmap]').forEach((box) => {
+    const frame = box.querySelector('[data-gmap-frame]');
+    let current = { lat: null, lng: null };
+    let type = 'k'; // k = satelit, m = peta jalan
+    const src = () => `https://maps.google.com/maps?q=${current.lat},${current.lng}&t=${type}&z=13&hl=id&output=embed`;
+
+    const items = box.querySelectorAll('[data-gmap-item]');
+    const first = [...items].find((b) => b.classList.contains('ring-1')) || items[0];
+    if (first) current = { lat: first.dataset.lat, lng: first.dataset.lng };
+
+    items.forEach((button) => {
+        button.addEventListener('click', () => {
+            current = { lat: button.dataset.lat, lng: button.dataset.lng };
+            frame.src = src();
+            box.querySelector('[data-gmap-name]').textContent = button.dataset.name;
+            box.querySelector('[data-gmap-meta]').textContent = button.dataset.meta;
+            box.querySelector('[data-gmap-detail]').href = button.dataset.url;
+            box.querySelector('[data-gmap-route]').href = `https://www.google.com/maps/dir/?api=1&destination=${current.lat},${current.lng}`;
+            items.forEach((b) => b.classList.toggle('bg-white', b === button));
+            items.forEach((b) => b.classList.toggle('shadow-sm', b === button));
+            items.forEach((b) => b.classList.toggle('ring-1', b === button));
+            items.forEach((b) => b.classList.toggle('ring-brand-200', b === button));
+        });
+    });
+
+    box.querySelectorAll('[data-gmap-type]').forEach((button, _, all) => {
+        button.addEventListener('click', () => {
+            type = button.dataset.gmapType;
+            frame.src = src();
+            all.forEach((b) => {
+                b.classList.toggle('bg-brand-700', b === button);
+                b.classList.toggle('text-white', b === button);
+                b.classList.toggle('text-slate-600', b !== button);
+            });
+        });
+    });
+
+    box.querySelectorAll('[data-gmap-filter]').forEach((button, _, all) => {
+        button.addEventListener('click', () => {
+            const wanted = button.dataset.gmapFilter;
+            box.querySelectorAll('[data-gmap-row]').forEach((row) => {
+                row.hidden = Boolean(wanted) && row.dataset.gmapRow !== wanted;
+            });
+            all.forEach((b) => {
+                const active = b === button;
+                b.classList.toggle('bg-brand-700', active);
+                b.classList.toggle('text-white', active);
+                b.classList.toggle('bg-white', !active);
+                b.classList.toggle('text-slate-600', !active);
+            });
+        });
+    });
+});
+
+// ===== Trip finder (beranda): hitung paket yang cocok secara langsung =====
+// Aturan sama dengan filter di PackageController: kategori destinasi, durasi (4 = 4 hari ke atas), tipe trip.
+document.querySelectorAll('[data-finder]').forEach((form) => {
+    const packages = JSON.parse(form.dataset.packages || '[]');
+    const count = form.querySelector('[data-finder-count]');
+    const note = form.querySelector('[data-finder-note]');
+    const submit = form.querySelector('[data-finder-submit]');
+
+    const update = () => {
+        const value = (name) => form.querySelector(`input[name="${name}"]:checked`)?.value;
+        const kategori = value('kategori');
+        const durasi = Number(value('durasi') || 0);
+        const tipe = value('tipe');
+
+        const match = packages.filter((p) =>
+            (!kategori || p.c.includes(kategori)) &&
+            (!durasi || (durasi >= 4 ? p.d >= 4 : p.d === durasi)) &&
+            (!tipe || p.t === tipe));
+
+        count.textContent = match.length;
+        note.textContent = match.length
+            ? 'Mulai ' + rupiah(Math.min(...match.map((p) => p.p)))
+            : 'Belum ada, coba ubah pilihan atau minta trip custom';
+        submit.disabled = match.length === 0;
+        submit.classList.toggle('opacity-50', match.length === 0);
+    };
+
+    // Klik lagi pilihan yang sudah aktif = batalkan pilihan itu.
+    form.querySelectorAll('input[type=radio]').forEach((input) => {
+        input.closest('label').addEventListener('pointerdown', () => (input.dataset.was = input.checked ? '1' : ''));
+        input.closest('label').addEventListener('click', (event) => {
+            if (input.dataset.was === '1') {
+                event.preventDefault();
+                input.checked = false;
+                input.dataset.was = '';
+                update();
+            }
+        });
+    });
+
+    form.addEventListener('change', update);
+    form.addEventListener('reset', () => setTimeout(update));
+});

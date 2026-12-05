@@ -32,7 +32,7 @@ class AccommodationController extends Controller
         $query->orderBy('price_per_night', $request->input('urut') === 'termahal' ? 'desc' : 'asc');
 
         $accommodations = $query->with(['packages' => fn ($q) => $q->active()->select('id', 'name', 'slug', 'accommodation_id')])
-            ->paginate(9)->withQueryString();
+            ->get(); // semua tampil (tanpa halaman)
 
         return view('penginapan.index', ['accommodations' => $accommodations, 'types' => Accommodation::TYPES]);
     }

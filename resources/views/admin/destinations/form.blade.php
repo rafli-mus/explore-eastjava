@@ -80,7 +80,7 @@
                 </div>
             </div>
             <div class="card space-y-3 p-6 text-sm">
-                @foreach (['is_active' => 'Aktif (tampil di website)', 'is_hidden_gem' => 'Hidden gem (wisata kecil/tersembunyi)', 'is_addon' => 'Di luar Banyuwangi (hanya via add-on)'] as $flag => $label)
+                @foreach (['is_active' => 'Aktif (tampil di website)', 'is_hidden_gem' => 'Hidden gem (wisata kecil/tersembunyi)'] as $flag => $label)
                     <label class="flex items-center gap-2"><input type="hidden" name="{{ $flag }}" value="0"><input type="checkbox" name="{{ $flag }}" value="1" @checked(old($flag, $destination->$flag)) class="size-4 accent-brand-600"> {{ $label }}</label>
                 @endforeach
             </div>

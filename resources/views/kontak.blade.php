@@ -6,13 +6,12 @@
     @include('partials.page-hero', [
         'eyebrow' => 'Kontak',
         'title' => 'Ada yang bisa <span class="text-brand-600">kami bantu?</span>',
-        'subtitle' => 'Tanya paket, minta trip custom untuk rombongan, atau sewa mobil. Admin membalas lewat WhatsApp maksimal 1×24 jam.',
+        'subtitle' => 'Tanya paket, atau minta trip custom untuk rombongan. Admin membalas lewat WhatsApp maksimal 1×24 jam.',
     ])
 
     <section class="container-site grid gap-8 lg:grid-cols-[1.3fr_1fr]">
         @php
             $subject = old('subject', request('keperluan', 'umum'));
-            $vehicleId = old('vehicle_id', request('mobil'));
         @endphp
         <form id="form" method="POST" action="{{ route('kontak.store') }}" class="card space-y-5 rounded-3xl p-6 sm:p-8" data-contact-form novalidate>
             @csrf
@@ -42,23 +41,6 @@
                     @error('subject') <p class="error-text">{{ $message }}</p> @enderror
                 </div>
             </div>
-            <div data-rental-fields @class(['grid gap-5 sm:grid-cols-2', 'hidden' => $subject !== 'sewa'])>
-                <div>
-                    <label for="vehicle_id" class="label">Mobil</label>
-                    <select id="vehicle_id" name="vehicle_id" class="input @error('vehicle_id') input-error @enderror">
-                        <option value="">— Pilih mobil —</option>
-                        @foreach ($vehicles as $vehicle)
-                            <option value="{{ $vehicle->id }}" @selected((string) $vehicleId === (string) $vehicle->id)>{{ $vehicle->name }} ({{ $vehicle->capacity }} org)</option>
-                        @endforeach
-                    </select>
-                    @error('vehicle_id') <p class="error-text">{{ $message }}</p> @enderror
-                </div>
-                <div>
-                    <label for="date_needed" class="label">Tanggal sewa</label>
-                    <input id="date_needed" type="date" name="date_needed" value="{{ old('date_needed') }}" min="{{ today()->toDateString() }}" class="input @error('date_needed') input-error @enderror">
-                    @error('date_needed') <p class="error-text">{{ $message }}</p> @enderror
-                </div>
-            </div>
             <div>
                 <label for="body" class="label">Pesan</label>
                 <textarea id="body" name="body" rows="5" placeholder="Ceritakan kebutuhanmu: jumlah orang, tanggal, destinasi impian…" class="input @error('body') input-error @enderror">{{ old('body') }}</textarea>
@@ -81,9 +63,10 @@
                     @endforeach
                 </dl>
             </div>
-            @php($office = [['name' => config('wisata.name'), 'lat' => -8.2190, 'lng' => 114.3690]])
+            {{-- Google Maps (embed). Alamat kantor adalah alamat contoh untuk situs demo. --}}
             <div class="card overflow-hidden rounded-3xl">
-                <div data-map='@json($office)' data-zoom="14" class="h-64"></div>
+                <iframe src="https://maps.google.com/maps?q={{ urlencode(config('wisata.address')) }}&z=15&hl=id&output=embed" class="block h-64 w-full border-0" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Lokasi kantor di Google Maps" allowfullscreen></iframe>
+                <p class="px-5 py-3 text-xs text-slate-500">Alamat contoh (situs demo) · <a href="https://www.google.com/maps/search/?api=1&query={{ urlencode(config('wisata.address')) }}" target="_blank" rel="noopener" class="font-semibold text-brand-700">Buka di Google Maps ↗</a></p>
             </div>
         </aside>
     </section>

@@ -19,7 +19,8 @@ class ArticleController extends Controller
             $query->where(fn ($b) => $b->where('title', 'like', "%{$q}%")->orWhere('excerpt', 'like', "%{$q}%"));
         }
 
-        return view('artikel.index', ['articles' => $query->latest('published_at')->paginate(9)->withQueryString()]);
+        // Semua artikel tampil sekaligus (tanpa nomor halaman).
+        return view('artikel.index', ['articles' => $query->latest('published_at')->get()]);
     }
 
     public function show(Article $article)

@@ -52,7 +52,7 @@
             </div>
         </form>
 
-        <p class="mt-8 mb-4 text-sm text-slate-500"><strong class="text-slate-800">{{ $packages->total() }}</strong> paket ditemukan</p>
+        <p class="mt-8 mb-4 text-sm text-slate-500"><strong class="text-slate-800">{{ $packages->count() }}</strong> paket ditemukan</p>
         @if ($packages->isEmpty())
             <div class="card rounded-3xl p-12 text-center text-slate-500">Belum ada paket yang cocok. Coba longgarkan filter.</div>
         @else
@@ -61,7 +61,6 @@
                     @include('partials.package-card', ['package' => $package])
                 @endforeach
             </div>
-            <div class="mt-10">{{ $packages->links() }}</div>
         @endif
     </section>
 @endsection

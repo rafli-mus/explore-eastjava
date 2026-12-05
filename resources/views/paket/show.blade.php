@@ -161,7 +161,7 @@
                 <p class="mt-2 text-slate-500">Bisa dipilih saat mengisi form pemesanan.</p>
                 <div class="mt-5 grid gap-3 md:grid-cols-2">
                     @foreach ($addons as $addon)
-                        <div @class(['card flex gap-4 rounded-2xl p-4', 'border-sun! bg-amber-50/50' => $addon->destination?->is_addon])>
+                        <div @class(['card flex gap-4 rounded-2xl p-4', 'border-sun! bg-amber-50/50' => $addon->destination !== null])>
                             <div class="min-w-0 flex-1">
                                 <p class="font-semibold text-slate-900">{{ $addon->name }}</p>
                                 <p class="mt-0.5 text-xs text-slate-500">{{ $addon->description }}</p>

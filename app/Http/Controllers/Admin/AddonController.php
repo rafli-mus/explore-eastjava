@@ -9,7 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
 /**
- * Master data layanan tambahan (add-on) seperti Ekstensi Bromo, dokumentasi, sewa alat.
+ * Master data layanan tambahan (add-on) seperti sewa kuda Bromo, porter, dokumentasi, sewa alat.
  */
 class AddonController extends Controller
 {

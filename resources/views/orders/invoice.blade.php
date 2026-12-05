@@ -19,12 +19,9 @@
 
     <div class="card overflow-hidden rounded-3xl">
         <div class="bg-ocean flex items-start justify-between gap-6 p-8 text-white">
-            <div class="flex items-center gap-3">
-                @include('partials.logo')
-                <div>
-                    <p class="font-display text-2xl font-semibold">{{ config('wisata.name') }}</p>
-                    <p class="text-xs text-white/60">{{ config('wisata.address') }} · {{ config('wisata.phone') }}</p>
-                </div>
+            <div>
+                @include('partials.brand', ['light' => true, 'size' => 'h-9'])
+                <p class="mt-3 text-xs text-white/60">{{ config('wisata.address') }} · {{ config('wisata.phone') }}</p>
             </div>
             <div class="text-right">
                 <p class="text-xs tracking-widest text-white/60 uppercase">E-Voucher</p>

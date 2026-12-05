@@ -3,7 +3,7 @@
 @section('title', 'Layanan Tambahan')
 
 @section('content')
-    @include('partials.admin-head', ['title' => 'Layanan Tambahan (Add-on)', 'subtitle' => 'Ekstensi Bromo, dokumentasi, sewa alat, dan lainnya.', 'create' => 'admin.addons.create', 'createLabel' => '+ Add-on'])
+    @include('partials.admin-head', ['title' => 'Layanan Tambahan (Add-on)', 'subtitle' => 'Jip & kuda Bromo, porter, dokumentasi, sewa alat, dan lainnya.', 'create' => 'admin.addons.create', 'createLabel' => '+ Add-on'])
 
     <div class="card mt-6 overflow-x-auto">
         <table class="table-base">

@@ -50,7 +50,7 @@ class PackageController extends Controller
             default => $query->orderByDesc('is_featured')->orderBy('duration_days'),
         };
 
-        $packages = $query->paginate(9)->withQueryString();
+        $packages = $query->get(); // semua tampil (tanpa halaman)
         $categories = Category::orderBy('name')->get();
 
         return view('paket.index', compact('packages', 'categories'));
@@ -67,7 +67,8 @@ class PackageController extends Controller
         $reviews = $package->reviews()->with('user')->latest()->take(6)->get();
 
         $others = Package::active()->with('destinations')->whereKeyNot($package->id)
-            ->orderByRaw('ABS(duration_days - ?)', [$package->duration_days])->take(3)->get();
+            // CAST ke SIGNED: kolom unsigned di MySQL/MariaDB tidak boleh hasil minus.
+            ->orderByRaw('ABS(CAST(duration_days AS SIGNED) - ?)', [$package->duration_days])->take(3)->get();
 
         // Destinasi dikelompokkan per hari untuk tampilan itinerary.
         $perDay = $package->destinations->groupBy('pivot.day');
@@ -75,10 +76,9 @@ class PackageController extends Controller
         // Daftar barang bawaan disesuaikan kategori destinasi dalam paket.
         $categoriesInPackage = $package->destinations->pluck('category.name')->unique();
         $bring = collect(['Kartu identitas (KTP/paspor)', 'Obat pribadi & uang tunai secukupnya'])
-            ->when($categoriesInPackage->contains('Gunung & Kawah'), fn ($c) => $c->merge(['Jaket tebal, sarung tangan, kupluk', 'Sepatu trekking bersol kuat', 'Surat keterangan sehat (wajib untuk Ijen)']))
-            ->when($categoriesInPackage->intersect(['Pantai', 'Pulau & Bawah Laut'])->isNotEmpty(), fn ($c) => $c->merge(['Baju renang & baju ganti', 'Sunblock, topi, kacamata hitam']))
-            ->when($categoriesInPackage->intersect(['Air Terjun', 'Hutan & Taman Nasional'])->isNotEmpty(), fn ($c) => $c->merge(['Sandal gunung anti licin', 'Lotion anti nyamuk']))
-            ->when($categoriesInPackage->intersect(['Budaya & Desa Wisata', 'Religi & Sejarah'])->isNotEmpty(), fn ($c) => $c->merge(['Pakaian sopan untuk tempat ibadah/desa adat']))
+            ->when($categoriesInPackage->intersect(['Gunung & Kawah', 'Danau & Telaga'])->isNotEmpty(), fn ($c) => $c->merge(['Jaket tebal, sarung tangan, kupluk (suhu bisa di bawah 5°C)', 'Sepatu trekking bersol kuat', 'Surat keterangan sehat (diminta untuk pendakian Ijen & Semeru)']))
+            ->when($categoriesInPackage->intersect(['Pantai', 'Pulau & Snorkeling'])->isNotEmpty(), fn ($c) => $c->merge(['Baju renang & baju ganti', 'Sunblock, topi, kacamata hitam']))
+            ->when($categoriesInPackage->intersect(['Air Terjun', 'Goa', 'Savana & Taman Nasional'])->isNotEmpty(), fn ($c) => $c->merge(['Sandal gunung anti licin', 'Lotion anti nyamuk', 'Kantong kedap air untuk ponsel']))
             ->unique()->values();
 
         return view('paket.show', compact('package', 'addons', 'reviews', 'others', 'perDay', 'bring'));

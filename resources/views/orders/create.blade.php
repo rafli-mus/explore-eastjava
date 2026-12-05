@@ -84,7 +84,7 @@
                         <label for="pickup_point" class="label">Titik jemput</label>
                         <input id="pickup_point" name="pickup_point" list="pickup-list" value="{{ old('pickup_point', $package->meeting_point) }}" class="input @error('pickup_point') input-error @enderror">
                         <datalist id="pickup-list">
-                            @foreach (['Stasiun Ketapang', 'Bandara Banyuwangi', 'Pelabuhan Ketapang', 'Hotel di kota Banyuwangi', 'Terminal Sritanjung'] as $point)
+                            @foreach (['Bandara Juanda Surabaya', 'Stasiun Surabaya Gubeng', 'Stasiun Malang', 'Bandara Malang', 'Hotel di Malang/Batu', 'Stasiun Ketapang Banyuwangi', 'Hotel di kota Banyuwangi'] as $point)
                                 <option value="{{ $point }}">
                             @endforeach
                         </datalist>

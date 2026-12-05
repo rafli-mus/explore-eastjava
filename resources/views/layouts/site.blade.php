@@ -3,8 +3,8 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Paket wisata Banyuwangi: Kawah Ijen, Pulau Merah, Teluk Hijau, Alas Purwo, Baluran, sampai wisata tersembunyi. Bisa tambah ekstensi Bromo.">
-    <title>@yield('title', 'Paket Wisata Banyuwangi') · {{ config('wisata.name') }}</title>
+    <meta name="description" content="Paket wisata alam Jawa Timur: Bromo, Kawah Ijen, Tumpak Sewu, Ranu Kumbolo, Baluran, pantai Malang & Pacitan, sampai Gili Labak.">
+    <title>@yield('title', 'Paket Wisata Alam Jawa Timur') · {{ config('wisata.name') }}</title>
     <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
     <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
     <link rel="preconnect" href="https://fonts.bunny.net">
@@ -20,7 +20,6 @@
         ['route' => 'home', 'active' => 'home', 'label' => 'Beranda'],
         ['route' => 'destinasi.index', 'active' => 'destinasi.*', 'label' => 'Destinasi'],
         ['route' => 'paket.index', 'active' => 'paket.*', 'label' => 'Paket Wisata'],
-        ['route' => 'sewa.index', 'active' => 'sewa.*', 'label' => 'Sewa Mobil'],
         ['route' => 'artikel.index', 'active' => 'artikel.*', 'label' => 'Artikel'],
         ['route' => 'kontak', 'active' => 'kontak', 'label' => 'Kontak'],
     ];
@@ -38,12 +37,8 @@
         'sticky border-b border-slate-200/70 bg-sand/85 text-slate-800 backdrop-blur-xl' => ! $overlay,
     ])>
         <nav class="container-site flex h-[4.5rem] items-center justify-between gap-6">
-            <a href="{{ route('home') }}" class="flex items-center gap-2.5">
-                @include('partials.logo')
-                <span class="leading-none">
-                    <span class="block font-display text-xl font-semibold tracking-tight">{{ config('wisata.name') }}</span>
-                    <span class="block text-[10px] font-semibold tracking-[0.25em] uppercase opacity-60">Banyuwangi · Bromo</span>
-                </span>
+            <a href="{{ route('home') }}" aria-label="Beranda {{ config('wisata.name') }}">
+                @include('partials.brand', ['light' => $overlay, 'sub' => 'East Java · Wisata Alam'])
             </a>
 
             <div class="hidden items-center gap-0.5 xl:flex">
@@ -122,11 +117,10 @@
     <footer class="no-print relative overflow-hidden bg-ocean text-white/70">
         <div class="container-site relative grid gap-10 py-16 md:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1.2fr]">
             <div>
-                <a href="{{ route('home') }}" class="flex items-center gap-2.5 text-white">
-                    @include('partials.logo')
-                    <span class="font-display text-2xl font-semibold">{{ config('wisata.name') }}</span>
+                <a href="{{ route('home') }}" class="inline-block" aria-label="Beranda {{ config('wisata.name') }}">
+                    @include('partials.brand', ['light' => true, 'size' => 'h-10'])
                 </a>
-                <p class="mt-4 max-w-sm text-sm leading-relaxed">{{ config('wisata.tagline') }}. Open trip, private trip, sewa mobil, dan penginapan, semuanya dari satu tempat.</p>
+                <p class="mt-4 max-w-sm text-sm leading-relaxed">{{ config('wisata.tagline') }}. Open trip, private trip, trip custom, dan penginapan, semuanya dari satu tempat.</p>
                 <div class="mt-6 flex flex-wrap gap-2">
                     @foreach (config('wisata.social') as $name => $url)
                         <a href="{{ $url }}" target="_blank" rel="noopener" class="rounded-full bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-white/20">{{ $name }}</a>
@@ -146,7 +140,6 @@
             <div class="text-sm">
                 <p class="font-display text-lg font-semibold text-white">Layanan</p>
                 <ul class="mt-4 space-y-2.5">
-                    <li><a href="{{ route('sewa.index') }}" class="hover:text-sun">Sewa Mobil + Driver</a></li>
                     <li><a href="{{ route('kontak', ['keperluan' => 'custom']) }}" class="hover:text-sun">Trip Custom & Rombongan</a></li>
                     <li><a href="{{ route('penginapan.index') }}" class="hover:text-sun">Penginapan Mitra</a></li>
                     <li><a href="{{ route('artikel.index') }}" class="hover:text-sun">Tips & Artikel</a></li>
@@ -169,7 +162,7 @@
         </div>
         <div class="relative border-t border-white/10">
             <div class="container-site flex flex-wrap items-center justify-between gap-2 py-5 text-xs">
-                <span>© {{ date('Y') }} {{ config('wisata.name') }}. Harga yang tercantum adalah estimasi.</span>
+                <span>© {{ date('Y') }} {{ config('wisata.name') }}. Proyek demo: harga estimasi, pesanan &amp; ulasan adalah data contoh. Foto destinasi dari Wikimedia Commons (lihat kredit di tiap halaman).</span>
                 <span>Project UAS Pemrograman Web Lanjut</span>
             </div>
         </div>

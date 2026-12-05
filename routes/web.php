@@ -4,10 +4,8 @@ use App\Http\Controllers\AccommodationController;
 use App\Http\Controllers\ArticleController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\GalleryController;
-use App\Http\Controllers\VehicleController;
 use App\Http\Controllers\Admin\ArticleController as AdminArticleController;
 use App\Http\Controllers\Admin\MessageController;
-use App\Http\Controllers\Admin\VehicleController as AdminVehicleController;
 use App\Http\Controllers\Admin\AccommodationController as AdminAccommodationController;
 use App\Http\Controllers\Admin\AddonController;
 use App\Http\Controllers\Admin\CategoryController;
@@ -38,7 +36,6 @@ Route::get('/destinasi/{destination}', [DestinationController::class, 'show'])->
 Route::get('/paket', [PackageController::class, 'index'])->name('paket.index');
 Route::get('/paket/{package}', [PackageController::class, 'show'])->name('paket.show');
 Route::get('/penginapan', [AccommodationController::class, 'index'])->name('penginapan.index');
-Route::get('/sewa-mobil', [VehicleController::class, 'index'])->name('sewa.index');
 Route::get('/galeri', GalleryController::class)->name('galeri');
 Route::get('/artikel', [ArticleController::class, 'index'])->name('artikel.index');
 Route::get('/artikel/{article}', [ArticleController::class, 'show'])->name('artikel.show');
@@ -87,7 +84,6 @@ Route::middleware('auth')->group(function () {
         Route::resource('packages', AdminPackageController::class)->except('show');
         Route::resource('addons', AddonController::class)->except('show');
         Route::resource('users', UserController::class)->except('show');
-        Route::resource('vehicles', AdminVehicleController::class)->except('show');
         Route::resource('articles', AdminArticleController::class)->except('show');
 
         Route::get('messages', [MessageController::class, 'index'])->name('messages.index');

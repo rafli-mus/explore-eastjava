@@ -19,9 +19,7 @@
                 @if ($destination->is_hidden_gem)
                     <span class="chip bg-sun text-brand-950">Hidden gem</span>
                 @endif
-                @if ($destination->is_addon)
-                    <span class="chip bg-white text-brand-800">Tersedia sebagai add-on</span>
-                @endif
+                <span class="chip bg-white text-brand-800">{{ $destination->kecamatan }}, {{ $destination->kabupaten }}</span>
             </div>
         </div>
     </section>
@@ -36,11 +34,7 @@
                 <h2 class="font-display text-2xl font-semibold text-slate-900">Paket yang mampir ke sini</h2>
                 @if ($packages->isEmpty())
                     <div class="card mt-4 rounded-3xl p-8 text-slate-500">
-                        @if ($destination->is_addon)
-                            Destinasi ini bisa dikunjungi lewat <strong>add-on Ekstensi Bromo</strong> saat memesan paket apa pun.
-                        @else
-                            Belum ada paket yang memuat destinasi ini. Hubungi kami untuk trip custom: {{ config('wisata.phone') }}.
-                        @endif
+                        Belum ada paket yang memuat destinasi ini. Hubungi kami untuk trip custom: {{ config('wisata.phone') }}.
                         <a href="{{ route('paket.index') }}" class="btn btn-primary mt-4 rounded-full">Lihat semua paket</a>
                     </div>
                 @else
@@ -65,10 +59,14 @@
             </div>
 
             @if ($destination->latitude)
-                @php($point = [['name' => $destination->name, 'lat' => $destination->latitude, 'lng' => $destination->longitude, 'category' => $destination->category->name]])
+                {{-- Google Maps asli (embed, tanpa API key): citra satelit di titik destinasi --}}
+                @php($ll = $destination->latitude.','.$destination->longitude)
                 <div class="card overflow-hidden rounded-3xl">
-                    <div data-map='@json($point)' data-zoom="11" class="h-64"></div>
-                    <a href="https://www.google.com/maps/search/?api=1&query={{ $destination->latitude }},{{ $destination->longitude }}" target="_blank" rel="noopener" class="block px-5 py-3 text-sm font-semibold text-brand-700 hover:bg-brand-50">Buka di Google Maps ↗</a>
+                    <iframe src="https://maps.google.com/maps?q={{ $ll }}&t=k&z=13&hl=id&output=embed" class="block h-72 w-full border-0" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Lokasi {{ $destination->name }} di Google Maps" allowfullscreen></iframe>
+                    <div class="grid grid-cols-2 divide-x divide-slate-100 border-t border-slate-100 text-sm font-semibold">
+                        <a href="https://www.google.com/maps/search/?api=1&query={{ $ll }}" target="_blank" rel="noopener" class="px-4 py-3 text-center text-brand-700 hover:bg-brand-50">Buka Google Maps ↗</a>
+                        <a href="https://www.google.com/maps/dir/?api=1&destination={{ $ll }}" target="_blank" rel="noopener" class="px-4 py-3 text-center text-brand-700 hover:bg-brand-50">Petunjuk arah ↗</a>
+                    </div>
                 </div>
             @endif
 

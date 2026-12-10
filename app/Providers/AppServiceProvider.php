@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Models\Message;
 use App\Models\Order;
+use App\Models\PartnerTask;
 use App\Models\Payment;
 use App\Models\User;
 use Carbon\Carbon;
@@ -39,9 +40,11 @@ class AppServiceProvider extends ServiceProvider
         // Angka badge di sidebar panel (jumlah yang perlu ditindaklanjuti).
         View::composer('layouts.panel', function ($view) {
             $user = auth()->user();
-            $view->with('badges', $user?->isAdmin()
-                ? ['payments' => Payment::where('status', Payment::STATUS_PENDING)->count(), 'messages' => Message::whereNull('read_at')->count()]
-                : ['unpaid' => $user ? $user->orders()->where('status', Order::STATUS_PENDING)->count() : 0]);
+            $view->with('badges', match (true) {
+                (bool) $user?->isAdmin() => ['payments' => Payment::where('status', Payment::STATUS_PENDING)->count(), 'messages' => Message::whereNull('read_at')->count()],
+                (bool) $user?->isMitra() => ['tasks' => $user->partner ? $user->partner->tasks()->where('status', PartnerTask::STATUS_BARU)->count() : 0],
+                default => ['unpaid' => $user ? $user->orders()->where('status', Order::STATUS_PENDING)->count() : 0],
+            });
         });
 
         // Format uang di Blade: @rupiah($package->price) => Rp 150.000

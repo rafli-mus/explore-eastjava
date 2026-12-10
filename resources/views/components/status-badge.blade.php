@@ -11,6 +11,12 @@
         // status pembayaran
         'verified' => 'bg-brand-50 text-brand-700 ring-brand-600/20',
         'rejected' => 'bg-rose-50 text-rose-700 ring-rose-600/20',
+        // status tugas mitra
+        'baru' => 'bg-amber-50 text-amber-700 ring-amber-600/20',
+        'diterima' => 'bg-sky-50 text-sky-700 ring-sky-600/20',
+        'selesai' => 'bg-brand-50 text-brand-700 ring-brand-600/20',
+        'ditolak' => 'bg-rose-50 text-rose-700 ring-rose-600/20',
+        'dibatalkan' => 'bg-slate-100 text-slate-600 ring-slate-500/20',
     ];
 @endphp
 

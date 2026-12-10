@@ -14,9 +14,16 @@
 @php
     $user = auth()->user();
     $isAdmin = $user->isAdmin();
+    $isMitra = $user->isMitra();
 
     // [route, pola route aktif, label, ikon (path SVG), badge]
-    $groups = $isAdmin ? [
+    $groups = $isMitra ? [
+        'Mitra' => [
+            ['mitra.dashboard', 'mitra.dashboard', 'Dashboard', 'M3 12 12 4l9 8M5 10v10h5v-6h4v6h5V10', null],
+            ['mitra.tasks.index', 'mitra.tasks.*', 'Tugas Saya', 'M9 5h10M9 12h10M9 19h10M4 5h.01M4 12h.01M4 19h.01', $badges['tasks'] ?? 0],
+            ['mitra.profile', 'mitra.profile', 'Profil Usaha', 'M3 20V8l9-5 9 5v12M9 20v-6h6v6', null],
+        ],
+    ] : ($isAdmin ? [
         'Utama' => [
             ['dashboard', 'dashboard', 'Dashboard', 'M3 12 12 4l9 8M5 10v10h5v-6h4v6h5V10', null],
         ],
@@ -50,7 +57,8 @@
         'Akun' => [
             ['profile.edit', 'profile.*', 'Profil Saya', 'M20 21v-1a5 5 0 0 0-5-5H9a5 5 0 0 0-5 5v1M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z', null],
         ],
-    ];
+    ]);
+    $peran = $isAdmin ? 'Administrator' : ($isMitra ? 'Mitra '.($user->partner?->typeLabel() ?? '') : 'Wisatawan');
 @endphp
 
 <div class="flex min-h-screen">
@@ -71,7 +79,7 @@
                 @include('partials.avatar', ['user' => $user, 'size' => 'size-10'])
                 <div class="min-w-0">
                     <p class="truncate text-sm font-semibold text-white">{{ $user->name }}</p>
-                    <p class="text-xs text-brand-100/60">{{ $isAdmin ? 'Administrator' : 'Wisatawan' }}</p>
+                    <p class="text-xs text-brand-100/60">{{ $peran }}</p>
                 </div>
             </div>
 
@@ -92,7 +100,7 @@
                 @endforeach
             </nav>
 
-            @unless ($isAdmin)
+            @unless ($isAdmin || $isMitra)
                 <div class="mt-6 rounded-2xl bg-sun p-4 text-brand-950">
                     <p class="font-display text-lg font-semibold">Liburan berikutnya?</p>
                     <p class="mt-1 text-xs text-brand-900/75">Dari blue fire Ijen sampai sunrise Bromo, pilih paketnya.</p>
@@ -115,7 +123,7 @@
                     <svg class="size-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/></svg>
                 </button>
                 <div class="min-w-0">
-                    <p class="truncate text-xs text-slate-400">{{ $isAdmin ? 'Panel Admin' : 'Area Wisatawan' }}</p>
+                    <p class="truncate text-xs text-slate-400">{{ $isAdmin ? 'Panel Admin' : ($isMitra ? 'Panel Mitra' : 'Area Wisatawan') }}</p>
                     <h1 class="truncate text-sm font-semibold text-slate-900">@yield('title', 'Dashboard')</h1>
                 </div>
             </div>

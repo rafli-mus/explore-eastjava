@@ -26,6 +26,7 @@ use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\Mitra\DashboardController as MitraDashboardController;
+use App\Http\Controllers\Mitra\TaskController as MitraTaskController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -80,7 +81,13 @@ Route::middleware('auth')->group(function () {
     */
     // ---------- Panel mitra (kendaraan, guide, penginapan) ----------
     Route::prefix('mitra')->name('mitra.')->middleware('can:mitra')->group(function () {
-        Route::get('/', [MitraDashboardController::class, '__invoke'])->name('dashboard');
+        Route::get('/', MitraDashboardController::class)->name('dashboard');
+        Route::get('tugas', [MitraTaskController::class, 'index'])->name('tasks.index');
+        Route::get('tugas/{task}', [MitraTaskController::class, 'show'])->name('tasks.show');
+        Route::patch('tugas/{task}/terima', [MitraTaskController::class, 'accept'])->name('tasks.accept');
+        Route::patch('tugas/{task}/tolak', [MitraTaskController::class, 'reject'])->name('tasks.reject');
+        Route::patch('tugas/{task}/selesai', [MitraTaskController::class, 'complete'])->name('tasks.complete');
+        Route::get('profil', [MitraTaskController::class, 'profile'])->name('profile');
     });
 
     Route::prefix('admin')->name('admin.')->middleware('can:admin')->group(function () {

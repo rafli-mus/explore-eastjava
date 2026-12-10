@@ -71,7 +71,11 @@
                         </button>
                         <div id="user-menu" data-dropdown class="absolute right-0 mt-2 hidden w-56 animate-toast rounded-2xl border border-slate-200 bg-white p-2 text-slate-700 shadow-xl shadow-slate-900/10">
                             <a href="{{ route('dashboard') }}" class="block rounded-lg px-3 py-2 text-sm hover:bg-slate-50">Dashboard</a>
-                            <a href="{{ route('orders.index') }}" class="block rounded-lg px-3 py-2 text-sm hover:bg-slate-50">{{ auth()->user()->isAdmin() ? 'Semua Pesanan' : 'Pesanan Saya' }}</a>
+                            @if (auth()->user()->isMitra())
+                                <a href="{{ route('mitra.tasks.index') }}" class="block rounded-lg px-3 py-2 text-sm hover:bg-slate-50">Tugas Saya</a>
+                            @else
+                                <a href="{{ route('orders.index') }}" class="block rounded-lg px-3 py-2 text-sm hover:bg-slate-50">{{ auth()->user()->isAdmin() ? 'Semua Pesanan' : 'Pesanan Saya' }}</a>
+                            @endif
                             <a href="{{ route('profile.edit') }}" class="block rounded-lg px-3 py-2 text-sm hover:bg-slate-50">Profil</a>
                             <form method="POST" action="{{ route('logout') }}" class="mt-1 border-t border-slate-100 pt-1">
                                 @csrf

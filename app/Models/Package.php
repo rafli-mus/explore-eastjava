@@ -116,7 +116,7 @@ class Package extends Model
         return self::lines($this->excludes);
     }
 
-    // Foto paket; kalau kosong pakai foto destinasi pertama yang punya foto.
+    // Foto paket sendiri; kalau kosong sampul gradasi (foto destinasi tidak dipinjam supaya tidak kembar).
     /** Sampul pengganti sementara dari beranda agar foto tidak kembar (false = pakai sampul gradasi). */
     public string|false|null $coverOverride = null;
 
@@ -126,11 +126,7 @@ class Package extends Model
             return $this->coverOverride ?: null;
         }
 
-        if ($this->photo) {
-            return Storage::url($this->photo);
-        }
-
-        return $this->destinations->firstWhere('photo', '!=', null)?->photoUrl();
+        return $this->photo ? Storage::url($this->photo) : null;
     }
 
     public function minimumDp(int $total): int

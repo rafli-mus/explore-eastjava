@@ -49,7 +49,7 @@ class Article extends Model
             return $this->coverOverride ?: null;
         }
 
-        return $this->cover ? Storage::url($this->cover) : $this->destination?->photoUrl();
+        return $this->cover ? Storage::url($this->cover) : null; // tanpa sampul sendiri: gradasi
     }
 
     public function readingMinutes(): int

@@ -130,27 +130,21 @@ class DatabaseSeeder extends Seeder
             ['Guesthouse Situbondo', 'guesthouse', null, 'Bungatan', 'Situbondo', 300000, 'AC, Sarapan, Dekat pantai', 'Guesthouse dekat Pantai Pasir Putih, transit antara Baluran dan Bromo.'],
         ];
 
-        // Foto penginapan = foto destinasi terdekat (bukan foto bangunan), disebut jelas di deskripsi.
-        $nearby = [
-            'Penginapan Cemoro Lawang' => 'Gunung Bromo & Lautan Pasir', 'Homestay Ranu Pani' => 'Ranu Pani',
-            'Villa Kota Batu' => 'Coban Rondo', 'Homestay Pronojiwo' => 'Air Terjun Kapas Biru',
-            'Penginapan Sarangan' => 'Telaga Sarangan', 'Homestay Pantai Pacitan' => 'Pantai Srau',
-            'Penginapan Kota Sumenep' => 'Pantai Lombang', 'Homestay Kaki Ijen' => 'Kawah Ijen',
-            'Hotel Kota Banyuwangi' => 'Pantai Watu Dodol', 'Homestay Pulau Merah' => 'Pantai Pulau Merah',
-            'Surf Camp Plengkung' => 'Pantai Plengkung (G-Land)', 'Wisma Sukamade' => 'Pantai Sukamade (Konservasi Penyu)',
-            'Guesthouse Situbondo' => 'Pantai Pasir Putih Situbondo',
-        ];
+        // Foto penginapan: foto Commons sendiri (database/data/photos-penginapan/{slug}.jpg) berisi
+        // suasana sekitar penginapan, bukan bangunannya. Kunci kredit "penginapan/{slug}", kolom "tempat".
+        $credits = json_decode((string) @file_get_contents(database_path('data/photo-credits.json')), true) ?: [];
         Storage::disk('public')->deleteDirectory('penginapan');
 
         $result = [];
         foreach ($rows as [$name, $type, $stars, $kec, $kab, $price, $fac, $desc]) {
             $slug = Str::slug($name);
             $photo = null;
-            $near = $this->dest[$nearby[$name] ?? ''] ?? null;
-            if ($near?->photo) {
+            $file = database_path("data/photos-penginapan/{$slug}.jpg");
+            if (is_file($file)) {
                 $photo = "penginapan/{$slug}.jpg";
-                Storage::disk('public')->copy($near->photo, $photo);
-                $desc .= " (Foto: suasana {$near->name} di dekat penginapan, bukan foto bangunannya.)";
+                Storage::disk('public')->put($photo, file_get_contents($file));
+                $tempat = $credits["penginapan/{$slug}"]['tempat'] ?? 'sekitar penginapan';
+                $desc .= " (Foto: suasana {$tempat}, bukan foto bangunannya.)";
             }
 
             $result[$name] = Accommodation::create([
@@ -580,62 +574,19 @@ class DatabaseSeeder extends Seeder
     }
 
     /**
-     * Setiap paket diberi foto sampul berbeda: diambil dari destinasi di dalamnya
-     * yang fotonya belum dipakai paket lain (supaya kartu paket tidak kembar).
+     * Setiap paket punya foto sampul sendiri (database/data/photos-paket/{slug}.jpg, kredit "paket/{slug}"),
+     * berbeda dari foto destinasi mana pun. Paket tanpa file memakai sampul gradasi, bukan foto pinjaman.
      */
     private function assignUniqueCovers(array $packages): void
     {
         Storage::disk('public')->deleteDirectory('paket');
-        $paketPhotos = database_path('data/photos-paket');
-
-        // 1) Paket yang punya foto khusus (mis. paket Ijen: blue fire, sunrise kawah).
         foreach ($packages as $package) {
-            $file = $paketPhotos.'/'.$package->slug.'.jpg';
+            $file = database_path("data/photos-paket/{$package->slug}.jpg");
             if (is_file($file)) {
-                $path = 'paket/'.$package->slug.'.jpg';
+                $path = "paket/{$package->slug}.jpg";
                 Storage::disk('public')->put($path, file_get_contents($file));
                 $package->update(['photo' => $path]);
             }
-        }
-
-        // 2) Paket lain: foto destinasi DI DALAM paket itu, dibagi dengan bipartite matching
-        //    (algoritma Kuhn) supaya sebanyak mungkin paket mendapat foto unik yang sesuai isinya.
-        $rest = collect($packages)->filter(fn ($p) => ! $p->photo)->values();
-        //    Kandidat = file foto utama destinasi + foto galeri tambahan destinasi yang sama
-        //    (photos-galeri/{slug}-{n}.jpg), jadi tetap foto asli lokasi di dalam paket.
-        $options = $rest->map(fn ($p) => $p->destinations()->whereNotNull('photo')->get()
-            ->sortBy(fn ($d) => [$d->pivot->day, $d->is_hidden_gem ? 1 : 0])
-            ->flatMap(fn ($d) => [
-                Storage::disk('public')->path($d->photo),
-                ...glob(database_path("data/photos-galeri/{$d->slug}-*.jpg")),
-            ])->unique()->values()->all())->all();
-
-        $owner = []; // foto => index paket
-        $assign = function (int $i, array &$seen) use (&$assign, &$owner, $options): bool {
-            foreach ($options[$i] as $photo) {
-                if (isset($seen[$photo])) {
-                    continue;
-                }
-                $seen[$photo] = true;
-                if (! isset($owner[$photo]) || $assign($owner[$photo], $seen)) {
-                    $owner[$photo] = $i;
-
-                    return true;
-                }
-            }
-
-            return false;
-        };
-        foreach (array_keys($options) as $i) {
-            $seen = [];
-            $assign($i, $seen);
-        }
-
-        foreach ($owner as $photo => $i) {
-            $package = $rest[$i];
-            $path = 'paket/'.$package->slug.'.jpg';
-            Storage::disk('public')->put($path, file_get_contents($photo));
-            $package->update(['photo' => $path]);
         }
     }
 

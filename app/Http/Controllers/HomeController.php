@@ -45,15 +45,14 @@ class HomeController extends Controller
 
         $pool = Destination::active()->with('category')->whereNotNull('photo')->get();
 
-        // Sampul paket harus sesuai isi paket: foto paket sendiri, kalau sudah tampil di atas
-        // coba foto destinasi lain DI DALAM paket; kalau semua sudah tampil, tetap pakai sampulnya.
+        // Sampul paket = foto paket sendiri (file unik); kalau sudah tampil di atas, sampul gradasi.
         $featuredPackages = Package::active()->with(['destinations', 'accommodation'])
             ->withAvg('reviews', 'rating')->withCount('reviews')
             ->orderByDesc('is_featured')->orderBy('price')->take(6)->get();
         foreach ($featuredPackages as $package) {
-            $options = collect([$package->photo])->merge($package->destinations->pluck('photo'))->filter();
-            $free = $options->first(fn ($path) => $this->claim($path));
-            $package->coverOverride = $free && $free !== $package->photo ? Storage::url($free) : null;
+            if ($package->photo && ! $this->claim($package->photo)) {
+                $package->coverOverride = false;
+            }
         }
 
         // Sorotan Bromo: titik sunrise Penanjakan (foto berbeda dari slide lautan pasir).

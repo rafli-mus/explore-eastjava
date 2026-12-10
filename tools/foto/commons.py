@@ -8,6 +8,7 @@ import time
 import urllib.parse
 import urllib.request
 
+JEDA = 20
 API = 'https://commons.wikimedia.org/w/api.php'
 UA = {'User-Agent': 'ExploreEastJavaPhotoTool/1.0 (student demo project)'}
 
@@ -65,14 +66,14 @@ def unduh(url, tujuan):
     url = url.split('?')[0]
     for coba in range(6):
         try:
-            time.sleep(4)  # sopan ke server Wikimedia
+            time.sleep(JEDA)  # sopan ke server Wikimedia (batas unduhan ketat)
             with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=120) as r:
                 data = r.read()
             open(tujuan, 'wb').write(data)
             return
         except Exception as e:
             print('  coba ulang', coba + 1, type(e).__name__, getattr(e, 'code', ''), flush=True)
-            time.sleep(10 + coba * 15)
+            time.sleep(60 + coba * 60)
     raise RuntimeError('gagal unduh: ' + url)
 
 

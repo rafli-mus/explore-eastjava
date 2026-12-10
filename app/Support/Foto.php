@@ -12,6 +12,17 @@ class Foto
 {
     public const WIDTHS = [800, 1600, 2400];
 
+    private static ?array $credits = null;
+
+    /** Kredit foto Commons untuk kunci photo-credits.json (mis. "paket/{slug}"), atau null. */
+    public static function kredit(string $key): ?string
+    {
+        self::$credits ??= json_decode((string) @file_get_contents(database_path('data/photo-credits.json')), true) ?: [];
+        $c = self::$credits[$key] ?? null;
+
+        return $c ? "Foto: {$c['author']} ({$c['license']}) via Wikimedia Commons" : null;
+    }
+
     /** URL foto (/storage/...jpg) -> "url-800.webp 800w, url-1600.webp 1600w, ..." atau '' jika tidak ada varian. */
     public static function srcset(?string $url): string
     {

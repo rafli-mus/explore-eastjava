@@ -34,14 +34,6 @@
                 <p class="mt-6 text-center text-sm text-slate-500">
                     Belum punya akun? <a href="{{ route('register') }}" class="font-semibold text-brand-700 hover:underline">Daftar gratis</a>
                 </p>
-
-                <div class="mt-8 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-4 text-xs text-slate-500">
-                    <p class="font-semibold text-slate-700">Akun demo · password: <code class="rounded bg-white px-1.5 py-0.5">password</code></p>
-                    <div class="mt-2 grid grid-cols-2 gap-2">
-                        <span><span class="chip bg-brand-100 text-brand-800">Admin</span> admin@eastjava.test</span>
-                        <span><span class="chip bg-sky-100 text-sky-800">Wisatawan</span> budi@eastjava.test</span>
-                    </div>
-                </div>
             </div>
         </div>
     </section>

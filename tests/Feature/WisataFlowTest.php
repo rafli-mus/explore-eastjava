@@ -189,4 +189,12 @@ class WisataFlowTest extends TestCase
         $this->assertSame(1, $package->destinations()->first()->pivot->day);
         $this->assertSame(250000, $package->priceFor(3));
     }
+
+    public function test_halaman_login_tidak_menampilkan_akun_dan_sandi(): void
+    {
+        $this->get('/login')->assertOk()
+            ->assertDontSee('Akun demo')
+            ->assertDontSee('@eastjava.test')
+            ->assertDontSee('password</code>', false);
+    }
 }

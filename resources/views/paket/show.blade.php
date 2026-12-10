@@ -198,7 +198,7 @@
             <div class="card rounded-3xl p-6 shadow-xl shadow-brand-900/5">
                 <p class="text-sm text-slate-500">{{ $package->isOpenTrip() ? 'Harga flat per orang' : 'Mulai dari, per orang' }}</p>
                 <p class="font-display text-4xl font-semibold text-brand-700">@rupiah($package->price)</p>
-                <p class="mt-1 text-xs text-slate-400">{{ $package->typeLabel() }} · {{ $package->min_pax }}–{{ $package->max_pax }} orang · harga estimasi</p>
+                <p class="mt-1 text-xs text-slate-400">{{ $package->typeLabel() }} · {{ $package->min_pax }}–{{ $package->max_pax }} orang · harga perkiraan, dicek {{ config('wisata.price_checked') }}</p>
 
                 @if ($package->prices->isNotEmpty())
                     {{-- Tabel harga bertingkat private trip --}}

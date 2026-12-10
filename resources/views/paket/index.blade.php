@@ -6,7 +6,7 @@
     @include('partials.page-hero', [
         'eyebrow' => 'Paket Wisata',
         'title' => 'Pilih paket, <span class="text-brand-600">sisanya kami urus.</span>',
-        'subtitle' => 'Open trip: gabung peserta lain dengan harga flat. Private trip: rombongan sendiri, makin ramai makin murah. Semua harga per orang dan sudah termasuk transport, tiket masuk, serta penginapan (untuk paket menginap). Harga estimasi, bisa berubah saat musim libur.',
+        'subtitle' => 'Open trip: gabung peserta lain dengan harga flat. Private trip: rombongan sendiri, makin ramai makin murah. Semua harga per orang dan sudah termasuk transport, tiket masuk, serta penginapan (untuk paket menginap). Harga perkiraan pasar (dicek '.config('wisata.price_checked').'), bisa berubah saat musim libur.',
     ])
 
     <section class="container-site">

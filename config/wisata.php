@@ -5,6 +5,9 @@
 */
 
 return [
+    // Bulan terakhir harga paket dibandingkan dengan harga pasar (docs/sumber-harga.md).
+    'price_checked' => 'Desember 2026',
+
     'name' => env('APP_NAME', 'Explore EastJava'),
     'tagline' => 'Paket wisata alam Jawa Timur — dari Bromo sampai pulau kecil Madura',
 

@@ -10,6 +10,9 @@
     <section class="relative flex min-h-[72vh] items-end overflow-hidden bg-brand-950 text-white">
         <x-cover :src="$package->coverUrl()" alt="" seed="Kota & Rekreasi" class="absolute! inset-0 size-full" />
         <div class="absolute inset-0 bg-gradient-to-t from-brand-950 via-brand-950/50 to-brand-950/30"></div>
+        @if ($package->photo && ($kredit = \App\Support\Foto::kredit('paket/'.$package->slug)))
+            <p class="absolute right-4 bottom-3 z-10 max-w-[60%] truncate text-right text-[11px] text-white/55" data-kecil>{{ $kredit }}</p>
+        @endif
         <div class="container-site relative pt-32 pb-12">
             <a href="{{ route('paket.index') }}" class="text-sm text-white/60 hover:text-white">← Semua paket</a>
             <div class="mt-4 flex flex-wrap gap-2">

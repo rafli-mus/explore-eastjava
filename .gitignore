@@ -22,3 +22,6 @@
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# Varian WebP dibuat ulang oleh `php artisan foto:varian`
+/public/images/home/*.webp

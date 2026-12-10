@@ -36,6 +36,9 @@
                 <article class="card flex flex-col overflow-hidden rounded-3xl">
                     <x-cover :src="$acc->photoUrl()" :alt="$acc->name" :seed="$acc->type === 'resort' || $acc->type === 'villa' ? 'Pantai' : 'Hutan & Taman Nasional'" class="h-48">
                         <span class="chip absolute top-4 left-4 bg-white/90 text-brand-800">{{ $acc->typeLabel() }}</span>
+                        @if ($acc->photo && ($kredit = \App\Support\Foto::kredit('penginapan/'.$acc->slug)))
+                            <span class="absolute inset-x-0 bottom-0 truncate bg-gradient-to-t from-black/60 to-transparent px-4 pt-6 pb-2 text-[11px] text-white/75" data-kecil>{{ $kredit }}</span>
+                        @endif
                     </x-cover>
                     <div class="flex flex-1 flex-col p-5">
                         <div class="flex items-start justify-between gap-3">

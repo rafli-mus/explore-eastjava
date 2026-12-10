@@ -52,6 +52,12 @@ class Package extends Model
         return $this->belongsToMany(Destination::class)->withPivot('day')->orderByPivot('day');
     }
 
+    // Mitra pelaksana paket (kendaraan, guide, penginapan), urut hari lalu jam.
+    public function partnerAssignments(): HasMany
+    {
+        return $this->hasMany(PackagePartner::class)->orderBy('day')->orderBy('time');
+    }
+
     public function orders(): HasMany
     {
         return $this->hasMany(Order::class);

@@ -33,6 +33,8 @@ class AppServiceProvider extends ServiceProvider
         // Hak akses: hanya admin yang boleh kelola master data dan verifikasi pembayaran.
         // Dipakai di route: ->middleware('can:admin'), di Blade: @can('admin').
         Gate::define('admin', fn (User $user): bool => $user->isAdmin());
+        // Panel mitra: ->middleware('can:mitra'), di Blade: @can('mitra').
+        Gate::define('mitra', fn (User $user): bool => $user->isMitra());
 
         // Angka badge di sidebar panel (jumlah yang perlu ditindaklanjuti).
         View::composer('layouts.panel', function ($view) {

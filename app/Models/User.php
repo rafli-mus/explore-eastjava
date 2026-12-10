@@ -6,6 +6,7 @@ namespace App\Models;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Storage;
@@ -17,6 +18,7 @@ class User extends Authenticatable
 
     public const ROLE_ADMIN = 'admin';
     public const ROLE_WISATAWAN = 'wisatawan';
+    public const ROLE_MITRA = 'mitra';
 
     /**
      * The attributes that are mass assignable.
@@ -57,6 +59,17 @@ class User extends Authenticatable
     public function isAdmin(): bool
     {
         return $this->role === self::ROLE_ADMIN;
+    }
+
+    public function isMitra(): bool
+    {
+        return $this->role === self::ROLE_MITRA;
+    }
+
+    // Data usaha mitra (hanya untuk user dengan role mitra).
+    public function partner(): HasOne
+    {
+        return $this->hasOne(Partner::class);
     }
 
     // Satu user punya banyak pesanan.

@@ -70,6 +70,12 @@ class Order extends Model
         return $this->hasMany(Payment::class);
     }
 
+    // Tugas yang dikirim ke mitra untuk pesanan ini.
+    public function partnerTasks(): HasMany
+    {
+        return $this->hasMany(PartnerTask::class);
+    }
+
     public function review(): HasOne
     {
         return $this->hasOne(Review::class);

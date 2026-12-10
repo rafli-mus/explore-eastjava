@@ -95,6 +95,11 @@
                 </div>
             </div>
 
+            {{-- Tugas mitra (admin) / Tim perjalanan (client) --}}
+            @if ($isAdmin)
+                @include('orders.partials.tugas-mitra-admin')
+            @endif
+
             {{-- Ulasan --}}
             @if ($order->review)
                 <div class="card p-6">

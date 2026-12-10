@@ -41,7 +41,17 @@ class AppServiceProvider extends ServiceProvider
         View::composer('layouts.panel', function ($view) {
             $user = auth()->user();
             $view->with('badges', match (true) {
-                (bool) $user?->isAdmin() => ['payments' => Payment::where('status', Payment::STATUS_PENDING)->count(), 'messages' => Message::whereNull('read_at')->count()],
+                (bool) $user?->isAdmin() => [
+                    'payments' => Payment::where('status', Payment::STATUS_PENDING)->count(),
+                    'messages' => Message::whereNull('read_at')->count(),
+                    'tasks_issue' => PartnerTask::where('status', PartnerTask::STATUS_DITOLAK)
+                        ->whereHas('order', fn ($q) => $q->where('status', Order::STATUS_CONFIRMED))
+                        ->whereNotExists(fn ($e) => $e->selectRaw('1')->from('partner_tasks as pengganti')
+                            ->whereColumn('pengganti.order_id', 'partner_tasks.order_id')
+                            ->whereColumn('pengganti.role', 'partner_tasks.role')
+                            ->whereIn('pengganti.status', [PartnerTask::STATUS_BARU, PartnerTask::STATUS_DITERIMA, PartnerTask::STATUS_SELESAI]))
+                        ->count(),
+                ],
                 (bool) $user?->isMitra() => ['tasks' => $user->partner ? $user->partner->tasks()->where('status', PartnerTask::STATUS_BARU)->count() : 0],
                 default => ['unpaid' => $user ? $user->orders()->where('status', Order::STATUS_PENDING)->count() : 0],
             });

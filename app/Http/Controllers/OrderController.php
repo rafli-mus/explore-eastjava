@@ -119,9 +119,15 @@ class OrderController extends Controller
     {
         $this->authorize('view', $order);
 
-        $order->load(['package.destinations.category', 'package.accommodation', 'user', 'addons', 'payments.verifier', 'review']);
+        $order->load(['package.destinations.category', 'package.accommodation', 'user', 'addons', 'payments.verifier', 'review',
+            'partnerTasks' => fn ($q) => $q->with('partner.accommodation')->orderBy('starts_at')->orderBy('id')]);
 
-        return view('orders.show', compact('order'));
+        // Admin: daftar mitra aktif per jenis, untuk mengalihkan tugas yang ditolak.
+        $penggantiMitra = request()->user()->isAdmin()
+            ? \App\Models\Partner::active()->orderBy('name')->get()->groupBy('type')
+            : collect();
+
+        return view('orders.show', compact('order', 'penggantiMitra'));
     }
 
     // E-voucher / nota yang bisa dicetak atau disimpan sebagai PDF dari browser.

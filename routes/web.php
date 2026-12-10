@@ -11,6 +11,9 @@ use App\Http\Controllers\Admin\AddonController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\DestinationController as AdminDestinationController;
 use App\Http\Controllers\Admin\PackageController as AdminPackageController;
+use App\Http\Controllers\Admin\PackagePartnerController;
+use App\Http\Controllers\Admin\PartnerController;
+use App\Http\Controllers\Admin\PartnerTaskController;
 use App\Http\Controllers\Admin\PaymentController as AdminPaymentController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\ReviewController as AdminReviewController;
@@ -96,6 +99,9 @@ Route::middleware('auth')->group(function () {
         Route::resource('accommodations', AdminAccommodationController::class)->except('show');
         Route::resource('packages', AdminPackageController::class)->except('show');
         Route::resource('addons', AddonController::class)->except('show');
+        Route::resource('partners', PartnerController::class)->except('show');
+        Route::put('packages/{package}/mitra', [PackagePartnerController::class, 'update'])->name('packages.partners.update');
+        Route::post('tugas/{task}/alihkan', [PartnerTaskController::class, 'reassign'])->name('tasks.reassign');
         Route::resource('users', UserController::class)->except('show');
         Route::resource('articles', AdminArticleController::class)->except('show');
 

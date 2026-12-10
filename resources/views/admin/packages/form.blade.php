@@ -179,4 +179,10 @@
 
         @include('partials.form-actions', ['back' => route('admin.packages.index'), 'label' => 'Simpan paket'])
     </form>
+
+    @if ($package->exists)
+        @include('admin.packages.partials.mitra-pelaksana')
+    @else
+        <p class="card mx-auto mt-6 max-w-6xl p-5 text-sm text-slate-500">Simpan paket dulu, lalu atur mitra pelaksana (kendaraan, guide, penginapan) di halaman edit paket.</p>
+    @endif
 @endsection

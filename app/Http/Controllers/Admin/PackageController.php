@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Accommodation;
 use App\Models\Destination;
 use App\Models\Package;
+use App\Models\Partner;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -62,7 +63,7 @@ class PackageController extends Controller
 
     public function edit(Package $package)
     {
-        $package->load(['destinations', 'prices']);
+        $package->load(['destinations', 'prices', 'partnerAssignments.partner']);
 
         return view('admin.packages.form', $this->formData($package));
     }
@@ -116,6 +117,10 @@ class PackageController extends Controller
             'package' => $package,
             'destinations' => Destination::with('category')->orderBy('name')->get(),
             'accommodations' => Accommodation::orderBy('name')->get(),
+            // Mitra aktif + yang sudah terpasang (walau nonaktif), untuk bagian "Mitra pelaksana".
+            'partners' => Partner::where('is_active', true)
+                ->orWhereIn('id', $package->exists ? $package->partnerAssignments->pluck('partner_id') : [])
+                ->orderBy('name')->get()->groupBy('type'),
             // destination_id => hari ke-berapa (untuk mencentang pilihan lama)
             'selected' => old('days', $package->destinations->pluck('pivot.day', 'id')->all()),
             'maxDays' => self::MAX_DAYS,

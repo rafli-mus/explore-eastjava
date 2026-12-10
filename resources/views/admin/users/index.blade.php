@@ -23,7 +23,7 @@
                     <tr>
                         <td><div class="flex items-center gap-3">@include('partials.avatar', ['user' => $u])<div><p class="font-semibold text-slate-900">{{ $u->name }}</p><p class="text-xs text-slate-500">{{ $u->email }}</p></div></div></td>
                         <td>{{ $u->phone ?? '-' }}</td>
-                        <td><span class="chip {{ $u->isAdmin() ? 'bg-brand-100 text-brand-800' : 'bg-sky-100 text-sky-800' }}">{{ $u->isAdmin() ? 'Admin' : 'Wisatawan' }}</span></td>
+                        <td><span class="chip {{ $u->isAdmin() ? 'bg-brand-100 text-brand-800' : ($u->isMitra() ? 'bg-violet-100 text-violet-800' : 'bg-sky-100 text-sky-800') }}">{{ $u->isAdmin() ? 'Admin' : ($u->isMitra() ? 'Mitra' : 'Wisatawan') }}</span></td>
                         <td>{{ $u->orders_count }}</td>
                         <td class="text-right font-semibold">@rupiah($u->total_spent ?? 0)</td>
                         <td>@include('partials.row-actions', ['edit' => route('admin.users.edit', $u), 'delete' => route('admin.users.destroy', $u), 'confirm' => 'Hapus akun '.$u->name.'?'])</td>

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Destination;
 use App\Models\Order;
 use App\Models\Package;
+use App\Models\PartnerTask;
 use App\Models\Payment;
 use Illuminate\Http\Request;
 
@@ -59,7 +60,20 @@ class DashboardController extends Controller
             'orders' => $this->ordersLastDays(30),
         ];
 
-        return view('dashboard.admin', compact('stats', 'departures', 'topPackages', 'latestPayments', 'charts'));
+        // Tugas mitra yang ditolak, atau belum direspons lebih dari 24 jam.
+        $tugasBermasalah = PartnerTask::with(['order', 'partner'])
+            ->where(fn ($q) => $q->where('status', PartnerTask::STATUS_DITOLAK)
+                ->orWhere(fn ($q) => $q->where('status', PartnerTask::STATUS_BARU)->where('created_at', '<', now()->subDay())))
+            ->whereHas('order', fn ($q) => $q->where('status', Order::STATUS_CONFIRMED))
+            // Tugas ditolak yang sudah dialihkan (ada tugas aktif dengan peran sama) tidak ditampilkan lagi.
+            ->whereNot(fn ($q) => $q->where('status', PartnerTask::STATUS_DITOLAK)->whereExists(fn ($e) => $e->selectRaw('1')
+                ->from('partner_tasks as pengganti')
+                ->whereColumn('pengganti.order_id', 'partner_tasks.order_id')
+                ->whereColumn('pengganti.role', 'partner_tasks.role')
+                ->whereIn('pengganti.status', [PartnerTask::STATUS_BARU, PartnerTask::STATUS_DITERIMA, PartnerTask::STATUS_SELESAI])))
+            ->orderBy('starts_at')->take(8)->get();
+
+        return view('dashboard.admin', compact('stats', 'departures', 'topPackages', 'latestPayments', 'charts', 'tugasBermasalah'));
     }
 
     // Pendapatan per bulan; dikelompokkan di PHP agar jalan di MySQL maupun SQLite.

@@ -21,6 +21,23 @@
         @include('partials.stat', ['label' => 'Wisatawan bulan ini', 'value' => $stats['travelers_month'], 'hint' => $stats['destinations'].' destinasi aktif', 'icon' => 'M16 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z', 'tone' => 'violet'])
     </div>
 
+    @if ($tugasBermasalah->isNotEmpty())
+        <div class="card mt-6 border-amber-200! bg-amber-50/60 p-5 sm:p-6">
+            <h3 class="font-display text-lg font-semibold text-amber-900">Tugas mitra perlu perhatian</h3>
+            <ul class="mt-3 divide-y divide-amber-200/70">
+                @foreach ($tugasBermasalah as $task)
+                    <li class="flex flex-wrap items-center gap-3 py-3">
+                        <div class="min-w-0 flex-1 text-sm">
+                            <p class="font-semibold text-slate-900">{{ $task->order->code }} · {{ $task->partner->name }}</p>
+                            <p class="text-slate-600">{{ $task->status === 'ditolak' ? 'Ditolak: '.$task->partner_note : 'Belum direspons sejak '.$task->created_at->diffForHumans() }} · trip {{ $task->starts_at->translatedFormat('j M') }}</p>
+                        </div>
+                        <a href="{{ route('orders.show', $task->order) }}" class="btn btn-secondary btn-sm min-h-11 sm:min-h-0">{{ $task->status === 'ditolak' ? 'Alihkan' : 'Lihat' }}</a>
+                    </li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
     <div class="mt-6 grid gap-6 xl:grid-cols-3">
         <div class="card p-6 xl:col-span-2">
             <div class="flex items-center justify-between">

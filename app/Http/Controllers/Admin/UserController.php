@@ -54,11 +54,20 @@ class UserController extends Controller
 
     public function edit(User $user)
     {
+        // Akun mitra diubah lewat menu Mitra (agar peran & data usahanya tetap utuh).
+        if ($user->isMitra() && $user->partner) {
+            return redirect()->route('admin.partners.edit', $user->partner);
+        }
+
         return view('admin.users.edit', compact('user'));
     }
 
     public function update(Request $request, User $user)
     {
+        if ($user->isMitra() && $user->partner) {
+            return redirect()->route('admin.partners.edit', $user->partner)->with('error', 'Ubah akun mitra lewat menu Mitra.');
+        }
+
         $validated = $this->validatedData($request, $user);
 
         if ($user->is($request->user()) && $validated['role'] !== User::ROLE_ADMIN) {

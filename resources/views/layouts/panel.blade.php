@@ -37,6 +37,7 @@
             ['admin.categories.index', 'admin.categories.*', 'Kategori', 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', null],
             ['admin.accommodations.index', 'admin.accommodations.*', 'Penginapan', 'M3 20V8l9-5 9 5v12M9 20v-6h6v6', null],
             ['admin.addons.index', 'admin.addons.*', 'Add-on', 'M12 5v14M5 12h14', null],
+            ['admin.partners.index', 'admin.partners.*', 'Mitra', 'M17 20h5v-2a3 3 0 0 0-5.4-1.8M17 20H7m10 0v-2c0-.7-.1-1.3-.4-1.8M7 20H2v-2a3 3 0 0 1 5.4-1.8M7 20v-2c0-.7.1-1.3.4-1.8m0 0a5 5 0 0 1 9.2 0M15 7a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z', $badges['tasks_issue'] ?? 0],
             ['admin.users.index', 'admin.users.*', 'Pengguna', 'M16 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm13 9v-1a4 4 0 0 0-3-3.9M16 4.1a3 3 0 0 1 0 5.8', null],
         ],
         'Laporan' => [

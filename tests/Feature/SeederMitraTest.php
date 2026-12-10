@@ -39,4 +39,21 @@ class SeederMitraTest extends TestCase
             $this->assertTrue(PartnerTask::where('status', $status)->exists(), "ada tugas $status");
         }
     }
+
+    public function test_seeder_membuat_akun_pemilik_client_dan_mitra_uji(): void
+    {
+        Storage::fake('public');
+        $this->seed();
+
+        foreach ([
+            ['raflimusthofa9@gmail.com', 'admin123', 'admin', '/dashboard'],
+            ['client@eastjava.test', 'client123', 'wisatawan', '/dashboard'],
+            ['mitra@eastjava.test', 'mitra123', 'mitra', '/mitra'],
+        ] as [$email, $sandi, $role, $tujuan]) {
+            $this->assertSame($role, User::where('email', $email)->value('role'), $email);
+            $this->post('/login', ['email' => $email, 'password' => $sandi])->assertRedirect($tujuan);
+            $this->post('/logout');
+        }
+        $this->assertNotNull(User::where('email', 'mitra@eastjava.test')->first()->partner, 'akun mitra punya data mitra');
+    }
 }

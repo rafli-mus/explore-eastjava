@@ -34,6 +34,31 @@ class MitraSeeder extends Seeder
         $this->pasangKePaket();
         $this->tugasUntukPesanan();
         $this->pesananDemo();
+        $this->akunUji();
+    }
+
+    /**
+     * Akun pemilik website (admin) dan akun uji client & mitra dengan sandi sederhana.
+     * GANTI SANDI setelah login pertama (Profil > Ganti password): sandi ini tertulis di repo publik.
+     */
+    private function akunUji(): void
+    {
+        $akun = [
+            ['raflimusthofa9@gmail.com', 'Rafli Musthofa', 'admin123', User::ROLE_ADMIN, '081200000099'],
+            ['client@eastjava.test', 'Client Uji', 'client123', User::ROLE_WISATAWAN, '081300000099'],
+            ['mitra@eastjava.test', 'Mitra Uji Kendaraan', 'mitra123', User::ROLE_MITRA, '081400000099'],
+        ];
+        foreach ($akun as [$email, $nama, $sandi, $role, $hp]) {
+            $user = new User(['name' => $nama, 'email' => $email, 'phone' => $hp, 'password' => $sandi]);
+            $user->role = $role;
+            $user->save();
+            if ($role === User::ROLE_MITRA) {
+                Partner::create([
+                    'user_id' => $user->id, 'name' => $nama, 'type' => Partner::TYPE_KENDARAAN, 'phone' => $hp,
+                    'email' => $email, 'kabupaten' => 'Malang', 'vehicle_info' => 'Hiace 14 kursi (akun uji)', 'is_active' => true,
+                ]);
+            }
+        }
     }
 
     private function buatMitra(): void

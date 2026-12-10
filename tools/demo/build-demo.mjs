@@ -177,10 +177,11 @@ const conf = {
         field: 'email',
         routes: [
             { match: 'admin', tree: 'a', to: '/dashboard' },
+            { match: 'raflimusthofa9@', tree: 'a', to: '/dashboard' },
             { match: 'mitra', tree: 'm', to: '/mitra' },
             { tree: 'u', to: '/dashboard' },
         ],
-        prefill: { fields: { email: 'budi@eastjava.test', password: 'password' }, msg: 'Akun demo · admin: admin@eastjava.test · mitra: mitra-jip@eastjava.test' },
+        prefill: { fields: { email: 'budi@eastjava.test', password: 'password' }, msg: 'Akun demo · admin: admin@eastjava.test · client: budi@eastjava.test · mitra: mitra@eastjava.test' },
     },
     posts: [
         { path: '^/register$', tree: 'u', to: '/dashboard', msg: 'Akun demo dibuat (tidak disimpan). Kamu masuk sebagai wisatawan contoh.' },

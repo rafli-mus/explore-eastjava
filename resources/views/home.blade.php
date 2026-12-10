@@ -9,11 +9,11 @@
         {{-- Slideshow foto (berganti tiap 6 detik, diatur app.js) --}}
         <div data-slideshow class="absolute inset-0">
             @forelse ($slides as $slide)
-                <img src="{{ $slide->photoUrl() }}" alt="{{ $slide->name }}" data-slide="{{ $slide->name }}"
-                     @class(['absolute inset-0 size-full object-cover transition-opacity duration-[1500ms]', 'animate-ken-burns opacity-100' => $loop->first, 'opacity-0' => ! $loop->first])>
+                <x-foto :src="$slide->photoUrl()" :alt="$slide->name" :eager="$loop->first" data-slide="{{ $slide->name }}"
+                     @class(['absolute inset-0 size-full object-cover transition-opacity duration-[1500ms]', 'animate-ken-burns opacity-100' => $loop->first, 'opacity-0' => ! $loop->first]) />
             @empty
                 @if ($hero?->photo)
-                    <img src="{{ $hero->photoUrl() }}" alt="{{ $hero->name }}" class="absolute inset-0 size-full animate-ken-burns object-cover">
+                    <x-foto :src="$hero->photoUrl()" :alt="$hero->name" :eager="true" class="absolute inset-0 size-full animate-ken-burns object-cover" />
                 @endif
             @endforelse
         </div>
@@ -119,7 +119,7 @@
                     @foreach ($wall as $photo)
                         <a href="{{ $photo['url'] }}" style="--delay: {{ $loop->index * 80 }}ms"
                            @class(['reveal group relative overflow-hidden rounded-3xl bg-white/5 ring-1 ring-white/10', 'col-span-2 row-span-2' => $loop->first])>
-                            <img src="{{ $photo['src'] }}" alt="{{ $photo['name'] }}" loading="lazy" class="absolute inset-0 size-full object-cover transition duration-700 group-hover:scale-110">
+                            <x-foto :src="$photo['src']" :alt="$photo['name']" sizes="(min-width: 1024px) 50vw, 100vw" class="absolute inset-0 size-full object-cover transition duration-700 group-hover:scale-110" />
                             <span class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/0 to-transparent"></span>
                             <span class="absolute inset-x-4 bottom-3">
                                 <span class="block text-[10px] font-semibold tracking-widest text-white/60 uppercase">{{ $photo['place'] }}</span>
@@ -147,7 +147,7 @@
                 @continue($category->destinations_count === 0)
                 <a href="{{ route('destinasi.index', ['kategori' => $category->slug]) }}" class="group relative h-80 w-60 shrink-0 snap-start overflow-hidden rounded-3xl bg-brand-800">
                     @if ($categoryPhotos->get($category->id))
-                        <img src="{{ $categoryPhotos->get($category->id) }}" alt="{{ $category->name }}" loading="lazy" class="absolute inset-0 size-full object-cover transition duration-700 group-hover:scale-110">
+                        <x-foto :src="$categoryPhotos->get($category->id)" :alt="$category->name" sizes="(min-width: 1024px) 25vw, 50vw" class="absolute inset-0 size-full object-cover transition duration-700 group-hover:scale-110" />
                     @else
                         <div class="absolute inset-0 bg-gradient-to-br from-brand-500 via-brand-700 to-brand-950"></div>
                         <span class="absolute inset-x-0 top-1/4 flex justify-center text-white/80 transition duration-500 group-hover:scale-110">@include('partials.icon', ['name' => $icons[$category->slug] ?? 'kompas', 'class' => 'size-20', 'stroke' => 1.2])</span>
@@ -357,7 +357,7 @@
                 ['trip-custom', 'Trip Custom', 'Rombongan kantor, kampus, atau keluarga besar. Rute, tanggal, dan penginapan disusun sesuai keinginan.', route('kontak', ['keperluan' => 'custom']), null, 'lg:col-span-2', 'Menuju kawah Bromo'],
             ] as $i => [$key, $title, $text, $url, $price, $span, $place])
                 <a href="{{ $url }}" class="reveal group relative flex min-h-72 flex-col justify-end overflow-hidden rounded-3xl bg-brand-900 p-6 text-white lg:min-h-0 shadow-lg transition hover:-translate-y-1 hover:shadow-2xl {{ $span }}" style="--delay: {{ $i * 80 }}ms">
-                    <img src="{{ $scenes[$key]['url'] }}" alt="{{ $place }}" loading="lazy" class="absolute inset-0 size-full object-cover transition duration-700 group-hover:scale-110">
+                    <x-foto :src="$scenes[$key]['url']" :alt="$place" sizes="(min-width: 1024px) 33vw, 100vw" class="absolute inset-0 size-full object-cover transition duration-700 group-hover:scale-110" />
                     <span class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-black/5"></span>
                     <span class="absolute top-5 left-5 rounded-full bg-black/40 px-3 py-1 text-[11px] text-white/80 backdrop-blur inline-flex items-center gap-1">@include('partials.icon', ['name' => 'pin', 'class' => 'size-3'])&nbsp;{{ $place }}</span>
                     <span class="absolute top-5 right-5 grid size-10 place-items-center rounded-full bg-white/20 backdrop-blur transition group-hover:-rotate-45 group-hover:bg-sun group-hover:text-brand-950">
@@ -381,7 +381,7 @@
     {{-- ================= Cara pesan (latar foto kaldera Bromo) ================= --}}
     <section id="cara-pesan" class="container-site mt-24">
         <div class="relative overflow-hidden rounded-[2rem] px-6 py-16 text-white md:px-14 md:py-20">
-            <img src="{{ $scenes['cara-pesan']['url'] }}" alt="Kaldera Bromo" loading="lazy" class="absolute inset-0 size-full object-cover">
+            <x-foto :src="$scenes['cara-pesan']['url']" alt="Kaldera Bromo" class="absolute inset-0 size-full object-cover" />
             <div class="absolute inset-0 bg-gradient-to-r from-brand-950/95 via-brand-950/75 to-brand-950/40"></div>
             <div class="relative">
                 <div class="reveal max-w-xl">
@@ -414,7 +414,7 @@
     <section class="container-site mt-24 grid items-center gap-12 lg:grid-cols-2">
         <div class="reveal relative">
             <div class="relative h-[460px] overflow-hidden rounded-[2rem] shadow-2xl">
-                <img src="{{ $scenes['kenapa-kami']['url'] }}" alt="Pendaki di kawasan Bromo" loading="lazy" class="absolute inset-0 size-full object-cover">
+                <x-foto :src="$scenes['kenapa-kami']['url']" alt="Pendaki di kawasan Bromo" sizes="(min-width: 1024px) 50vw, 100vw" class="absolute inset-0 size-full object-cover" />
                 <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></div>
                 <p class="absolute bottom-4 left-5 text-[10px] text-white/60">Pendaki di kawasan Bromo · {{ $scenes['kenapa-kami']['credit'] }}</p>
             </div>
@@ -487,7 +487,7 @@
         <div class="mt-4 grid gap-4 lg:grid-cols-2">
             {{-- Foto besar + ringkasan musim --}}
             <div class="reveal relative flex min-h-[460px] flex-col justify-end overflow-hidden rounded-3xl bg-brand-900 p-6 text-white shadow-lg md:p-8">
-                <img src="{{ $scenes['musim']['url'] }}" alt="Kawah Ijen" loading="lazy" class="absolute inset-0 size-full object-cover">
+                <x-foto :src="$scenes['musim']['url']" alt="Kawah Ijen" sizes="(min-width: 1024px) 50vw, 100vw" class="absolute inset-0 size-full object-cover" />
                 <span class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-black/5"></span>
                 <span class="absolute top-5 left-5 rounded-full bg-black/40 px-3 py-1 text-[11px] text-white/80 backdrop-blur inline-flex items-center gap-1">@include('partials.icon', ['name' => 'pin', 'class' => 'size-3'])&nbsp;Kawah Ijen, Banyuwangi–Bondowoso</span>
                 <div class="relative">

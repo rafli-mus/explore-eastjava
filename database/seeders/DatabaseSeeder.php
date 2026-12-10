@@ -43,6 +43,11 @@ class DatabaseSeeder extends Seeder
         $this->seedArticles($admin);
         $this->seedGallery();
         $this->seedMessages();
+
+        // Varian WebP untuk HP/layar besar (dilewati saat test: GD lambat untuk ratusan foto).
+        if (! app()->runningUnitTests()) {
+            $this->command?->call('foto:varian');
+        }
     }
 
     // ================= Kategori & destinasi =================

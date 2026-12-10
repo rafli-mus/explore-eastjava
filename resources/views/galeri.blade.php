@@ -23,7 +23,7 @@
                 @php($d = $photo['destination'])
                 <figure class="group relative mb-4 break-inside-avoid overflow-hidden rounded-3xl bg-slate-200">
                     <a href="{{ route('destinasi.show', $d) }}">
-                        <img src="{{ $photo['src'] }}" alt="{{ $d->name }}" loading="lazy" class="w-full transition duration-700 group-hover:scale-105">
+                        <x-foto :src="$photo['src']" :alt="$d->name" sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" class="w-full transition duration-700 group-hover:scale-105" />
                         <span class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent opacity-0 transition group-hover:opacity-100"></span>
                         <span class="absolute top-3 left-3 rounded-full bg-white/90 px-2.5 py-0.5 text-[11px] font-semibold text-brand-800">{{ $d->kabupaten }}</span>
                         <figcaption class="absolute inset-x-0 bottom-0 translate-y-2 p-5 text-white opacity-0 transition group-hover:translate-y-0 group-hover:opacity-100">

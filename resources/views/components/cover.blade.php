@@ -2,7 +2,7 @@
     Foto sampul dengan cadangan (fallback) bila destinasi belum punya foto.
     <x-cover :src="$destination->photoUrl()" :alt="$destination->name" :seed="$destination->category?->name" class="h-56" />
 --}}
-@props(['src' => null, 'alt' => '', 'seed' => ''])
+@props(['src' => null, 'alt' => '', 'seed' => '', 'sizes' => '(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw', 'eager' => false])
 
 @php
     // Gradasi cadangan dipilih berdasarkan kategori supaya tetap enak dilihat.
@@ -22,7 +22,7 @@
 
 <div {{ $attributes->class('relative overflow-hidden bg-slate-200') }}>
     @if ($src)
-        <img src="{{ $src }}" alt="{{ $alt }}" loading="lazy" class="absolute inset-0 size-full object-cover">
+        <x-foto :src="$src" :alt="$alt" :sizes="$sizes" :eager="$eager" class="absolute inset-0 size-full object-cover" />
     @else
         <div class="absolute inset-0 flex items-end bg-gradient-to-br {{ $gradient }} p-5">
             <svg class="absolute inset-x-0 bottom-0 w-full text-white/15" viewBox="0 0 400 120" preserveAspectRatio="none" fill="currentColor">

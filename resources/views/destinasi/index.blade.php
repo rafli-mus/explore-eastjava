@@ -11,7 +11,7 @@
     {{-- ================= Pembuka berfoto ================= --}}
     <section class="container-site pt-8">
         <div class="relative flex min-h-[380px] flex-col justify-end overflow-hidden rounded-[2rem] bg-brand-950 p-6 pb-14 text-white md:min-h-[440px] md:p-10 md:pb-16">
-            <img src="{{ $heroPhoto['src'] }}" alt="{{ $heroPhoto['place'] }}" class="absolute inset-0 size-full object-cover">
+            <x-foto :src="$heroPhoto['src']" :alt="$heroPhoto['place']" :eager="true" class="absolute inset-0 size-full object-cover" />
             <span class="absolute inset-0 bg-gradient-to-t from-brand-950/95 via-brand-950/45 to-brand-950/10"></span>
             <span class="absolute top-5 left-5 inline-flex items-center gap-1 rounded-full bg-black/40 px-3 py-1 text-[11px] text-white/80 backdrop-blur">@include('partials.icon', ['name' => 'pin', 'class' => 'size-3'])&nbsp;{{ $heroPhoto['place'] }}</span>
             <div class="relative max-w-3xl">

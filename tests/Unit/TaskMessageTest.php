@@ -80,6 +80,17 @@ class TaskMessageTest extends TestCase
         $this->assertStringNotContainsString('Rp', $pesan);
     }
 
+    public function test_open_trip_memakai_titik_kumpul_paket_bukan_titik_jemput_pribadi(): void
+    {
+        $this->order->package->update(['trip_type' => 'open']);
+        $this->order->unsetRelation('package');
+
+        $pesan = TaskMessage::build($this->order, $this->penugasan('kendaraan', 1, '01:30', 0, 'Tumpang, Malang'));
+
+        $this->assertStringContainsString('Titik jemput: Tumpang, Malang', $pesan);
+        $this->assertStringNotContainsString('Hotel Tugu Malang', $pesan);
+    }
+
     public function test_pesan_guide(): void
     {
         $pesan = TaskMessage::build($this->order, $this->penugasan('guide', 2, '01:30', 0, 'Paltuding'));

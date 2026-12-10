@@ -39,6 +39,7 @@ class DatabaseSeeder extends Seeder
         $packages = $this->seedPackages($acc);
         $addons = $this->seedAddons();
         $admin = $this->seedUsersAndOrders($packages, $addons);
+        $this->call(MitraSeeder::class);
         $this->seedArticles($admin);
         $this->seedGallery();
         $this->seedMessages();
@@ -711,7 +712,8 @@ class DatabaseSeeder extends Seeder
                 'travel_date' => $travel, 'pax' => $pax, 'price_per_pax' => $perPax,
                 'addons_total' => $addonsTotal, 'total_price' => $total,
                 'contact_name' => $user->name, 'contact_phone' => $user->phone,
-                'pickup_point' => ['Stasiun Malang', 'Bandara Juanda', 'Stasiun Surabaya Gubeng', 'Hotel di kota Banyuwangi'][mt_rand(0, 3)],
+                // Titik jemput mengikuti titik kumpul paket (mt_rand tetap dipanggil agar urutan data acak tidak berubah).
+                'pickup_point' => [$package->meeting_point, mt_rand(0, 3)][0],
                 'status' => $status,
             ]);
             $order->forceFill(['created_at' => $created, 'updated_at' => $created])->save();

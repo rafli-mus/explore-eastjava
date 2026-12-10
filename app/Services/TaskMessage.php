@@ -37,10 +37,14 @@ class TaskMessage
         return self::startsAt($order, $a)->startOfDay()->addDays(max(1, $a->nights))->setTime(12, 0);
     }
 
-    // Kendaraan hari pertama menjemput di titik jemput client (jika diisi).
+    // Private trip: kendaraan hari pertama menjemput di titik jemput client (jika diisi).
+    // Open trip: semua peserta kumpul di titik kumpul paket.
     public static function location(Order $order, PackagePartner $a): ?string
     {
-        if ($a->role === Partner::TYPE_KENDARAAN && $a->day === 1 && filled($order->pickup_point)) {
+        $order->loadMissing('package');
+        $private = $order->package->trip_type !== 'open';
+
+        if ($private && $a->role === Partner::TYPE_KENDARAAN && $a->day === 1 && filled($order->pickup_point)) {
             return $order->pickup_point;
         }
 

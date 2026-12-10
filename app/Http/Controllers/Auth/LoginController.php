@@ -23,7 +23,12 @@ class LoginController extends Controller
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
             $request->session()->regenerate();
 
-            return redirect()->intended(route('dashboard'));
+            // Mitra langsung ke panel mitra; wisatawan & admin ke dashboard.
+            if ($request->user()->isMitra()) {
+                return redirect()->route('mitra.dashboard');
+            }
+
+            return redirect()->intended(route($request->user()->homeRoute()));
         }
 
         return back()->withErrors([

@@ -12,6 +12,10 @@ class DashboardController extends Controller
 {
     public function __invoke(Request $request)
     {
+        if ($request->user()->isMitra()) {
+            return redirect()->route('mitra.dashboard');
+        }
+
         return $request->user()->isAdmin()
             ? $this->admin()
             : $this->wisatawan($request);

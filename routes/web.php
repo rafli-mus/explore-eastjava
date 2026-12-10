@@ -25,6 +25,7 @@ use App\Http\Controllers\PackageController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReviewController;
+use App\Http\Controllers\Mitra\DashboardController as MitraDashboardController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -77,6 +78,11 @@ Route::middleware('auth')->group(function () {
     /*
     | Khusus admin (Gate "admin" didefinisikan di AppServiceProvider)
     */
+    // ---------- Panel mitra (kendaraan, guide, penginapan) ----------
+    Route::prefix('mitra')->name('mitra.')->middleware('can:mitra')->group(function () {
+        Route::get('/', [MitraDashboardController::class, '__invoke'])->name('dashboard');
+    });
+
     Route::prefix('admin')->name('admin.')->middleware('can:admin')->group(function () {
         Route::resource('categories', CategoryController::class)->except('show');
         Route::resource('destinations', AdminDestinationController::class)->except('show');

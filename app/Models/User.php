@@ -66,6 +66,17 @@ class User extends Authenticatable
         return $this->role === self::ROLE_MITRA;
     }
 
+    public function isWisatawan(): bool
+    {
+        return $this->role === self::ROLE_WISATAWAN;
+    }
+
+    // Halaman awal setelah login, sesuai peran.
+    public function homeRoute(): string
+    {
+        return $this->isMitra() ? 'mitra.dashboard' : 'dashboard';
+    }
+
     // Data usaha mitra (hanya untuk user dengan role mitra).
     public function partner(): HasOne
     {

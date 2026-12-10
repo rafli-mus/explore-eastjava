@@ -20,6 +20,7 @@ class OrderController extends Controller
     public function index(Request $request)
     {
         $user = $request->user();
+        abort_if($user->isMitra(), 403, 'Mitra melihat tugas di panel mitra.');
         $query = Order::with(['package', 'user']);
 
         // Wisatawan hanya melihat pesanan miliknya sendiri.
@@ -60,7 +61,7 @@ class OrderController extends Controller
 
     public function create(Request $request)
     {
-        abort_if($request->user()->isAdmin(), 403, 'Admin tidak bisa membuat pesanan.');
+        abort_unless($request->user()->isWisatawan(), 403, 'Hanya wisatawan yang bisa membuat pesanan.');
 
         $package = Package::active()->where('slug', $request->input('paket'))->first();
         if (! $package) {

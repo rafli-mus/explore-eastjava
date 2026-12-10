@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\Payment;
+use App\Services\TaskDispatcher;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -43,7 +44,7 @@ class PaymentController extends Controller
         ]);
     }
 
-    public function verify(Request $request, Payment $payment)
+    public function verify(Request $request, Payment $payment, TaskDispatcher $dispatcher)
     {
         if ($payment->status !== Payment::STATUS_PENDING) {
             return back()->with('error', 'Pembayaran ini sudah diproses.');
@@ -53,7 +54,9 @@ class PaymentController extends Controller
             return back()->with('error', 'Pesanan sudah dibatalkan. Tolak pembayaran ini dan lakukan refund manual.');
         }
 
-        DB::transaction(function () use ($request, $payment) {
+        $hasil = null;
+
+        DB::transaction(function () use ($request, $payment, $dispatcher, &$hasil) {
             $payment->update([
                 'status' => Payment::STATUS_VERIFIED,
                 'verified_by' => $request->user()->id,
@@ -61,12 +64,17 @@ class PaymentController extends Controller
                 'admin_note' => $request->input('admin_note'),
             ]);
 
+            // Pembayaran pertama: pesanan dikonfirmasi dan tugas otomatis dikirim ke mitra.
             if ($payment->order->status === Order::STATUS_PENDING) {
                 $payment->order->update(['status' => Order::STATUS_CONFIRMED]);
+                $hasil = $dispatcher->dispatch($payment->order);
             }
         });
 
-        return back()->with('success', 'Pembayaran '.$payment->order->code.' diverifikasi.');
+        $redirect = back()->with('success', 'Pembayaran '.$payment->order->code.' diverifikasi.'
+            .($hasil && $hasil->created > 0 ? " Tugas terkirim ke {$hasil->created} mitra." : ''));
+
+        return $hasil?->warning() ? $redirect->with('warning', $hasil->warning()) : $redirect;
     }
 
     public function reject(Request $request, Payment $payment)

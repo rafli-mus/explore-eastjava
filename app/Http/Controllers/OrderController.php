@@ -6,6 +6,7 @@ use App\Http\Requests\StoreOrderRequest;
 use App\Models\Addon;
 use App\Models\Order;
 use App\Models\Package;
+use App\Services\TaskDispatcher;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -163,8 +164,13 @@ class OrderController extends Controller
             return back()->with('error', 'Pesanan ini sudah tidak bisa dibatalkan.');
         }
 
-        $order->update(['status' => Order::STATUS_CANCELLED]);
+        DB::transaction(function () use ($order, &$dibatalkan) {
+            $order->update(['status' => Order::STATUS_CANCELLED]);
+            // Tugas mitra yang masih berjalan ikut dibatalkan dan mitra diberi tahu.
+            $dibatalkan = app(TaskDispatcher::class)->cancel($order);
+        });
 
-        return back()->with('success', 'Pesanan '.$order->code.' dibatalkan oleh admin.');
+        return back()->with('success', 'Pesanan '.$order->code.' dibatalkan oleh admin.'
+            .($dibatalkan ? " {$dibatalkan} tugas mitra ikut dibatalkan." : ''));
     }
 }

@@ -58,7 +58,7 @@
                                 <span class="block text-sm font-semibold text-slate-900">{{ $addon->name }}</span>
                                 <span class="block text-xs text-slate-500">{{ $addon->description }}</span>
                             </span>
-                            <span class="shrink-0 text-right text-sm font-semibold text-brand-700">@rupiah($addon->price)<span class="block text-[11px] font-normal text-slate-400">/{{ $addon->unit }}</span></span>
+                            <span class="shrink-0 text-right text-sm font-semibold text-brand-700">@rupiah($addon->price)<span class="block text-xs font-normal text-slate-400">/{{ $addon->unit }}</span></span>
                         </label>
                     @endforeach
                 </div>

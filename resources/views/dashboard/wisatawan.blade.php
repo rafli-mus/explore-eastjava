@@ -10,7 +10,7 @@
         <a href="{{ route('paket.index') }}" class="btn btn-sun mt-6 rounded-full">Cari paket wisata</a>
     </div>
 
-    <div class="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div class="mt-6 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         @include('partials.stat', ['label' => 'Total pesanan', 'value' => $stats['total'], 'icon' => 'M8 3v4m8-4v4M4 9h16M5 5h14v15H5z', 'tone' => 'brand'])
         @include('partials.stat', ['label' => 'Trip mendatang', 'value' => $stats['upcoming'], 'icon' => 'M12 21s-7-6.3-7-11a7 7 0 1 1 14 0c0 4.7-7 11-7 11Z', 'tone' => 'sky'])
         @include('partials.stat', ['label' => 'Trip selesai', 'value' => $stats['done'], 'icon' => 'm5 13 4 4L19 7', 'tone' => 'violet'])

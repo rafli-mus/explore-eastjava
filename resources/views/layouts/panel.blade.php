@@ -93,7 +93,7 @@
                                 <svg class="size-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{ $icon }}"/></svg>
                                 <span class="flex-1">{{ $label }}</span>
                                 @if ($badge)
-                                    <span class="grid h-5 min-w-5 place-items-center rounded-full bg-sun px-1.5 text-[11px] font-bold text-brand-950">{{ $badge }}</span>
+                                    <span class="grid h-5 min-w-5 place-items-center rounded-full bg-sun px-1.5 text-xs font-bold text-brand-950">{{ $badge }}</span>
                                 @endif
                             </a>
                         @endforeach
@@ -133,7 +133,7 @@
                 <span class="hidden text-sm text-slate-500 md:block">{{ now()->translatedFormat('l, j F Y') }}</span>
 
                 @if ($isAdmin && ($badges['payments'] ?? 0) > 0)
-                    <a href="{{ route('admin.payments.index') }}" class="relative rounded-full p-2 text-slate-500 hover:bg-slate-100" title="{{ $badges['payments'] }} pembayaran menunggu verifikasi">
+                    <a href="{{ route('admin.payments.index') }}" class="relative rounded-full p-2.5 text-slate-500 hover:bg-slate-100" aria-label="Pembayaran menunggu verifikasi" title="{{ $badges['payments'] }} pembayaran menunggu verifikasi">
                         <svg class="size-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.4-1.4A2 2 0 0 1 18 14.2V11a6 6 0 0 0-4-5.7V5a2 2 0 1 0-4 0v.3A6 6 0 0 0 6 11v3.2c0 .5-.2 1-.6 1.4L4 17h5m6 0v1a3 3 0 1 1-6 0v-1m6 0H9"/></svg>
                         <span class="absolute top-1 right-1 size-2.5 rounded-full bg-rose-500 ring-2 ring-white"></span>
                     </a>

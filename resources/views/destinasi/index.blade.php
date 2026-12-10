@@ -13,7 +13,7 @@
         <div class="relative flex min-h-[380px] flex-col justify-end overflow-hidden rounded-[2rem] bg-brand-950 p-6 pb-14 text-white md:min-h-[440px] md:p-10 md:pb-16">
             <x-foto :src="$heroPhoto['src']" :alt="$heroPhoto['place']" :eager="true" class="absolute inset-0 size-full object-cover" />
             <span class="absolute inset-0 bg-gradient-to-t from-brand-950/95 via-brand-950/45 to-brand-950/10"></span>
-            <span class="absolute top-5 left-5 inline-flex items-center gap-1 rounded-full bg-black/40 px-3 py-1 text-[11px] text-white/80 backdrop-blur">@include('partials.icon', ['name' => 'pin', 'class' => 'size-3'])&nbsp;{{ $heroPhoto['place'] }}</span>
+            <span class="absolute top-5 left-5 inline-flex items-center gap-1 rounded-full bg-black/40 px-3 py-1 text-xs text-white/80 backdrop-blur">@include('partials.icon', ['name' => 'pin', 'class' => 'size-3'])&nbsp;{{ $heroPhoto['place'] }}</span>
             <div class="relative max-w-3xl">
                 <p class="section-eyebrow text-sun!">Katalog destinasi</p>
                 <h1 class="mt-2 font-display text-4xl leading-tight font-bold tracking-tight md:text-6xl">Wisata alam Jawa Timur, dari gunung sampai pulau.</h1>
@@ -24,7 +24,7 @@
                 </div>
             </div>
             @if ($heroPhoto['credit'])
-                <p class="absolute top-6 right-5 hidden text-[10px] text-white/55 sm:block">{{ $heroPhoto['credit'] }}</p>
+                <p class="absolute top-6 right-5 hidden text-xs text-white/55 sm:block">{{ $heroPhoto['credit'] }}</p>
             @endif
         </div>
 
@@ -113,8 +113,8 @@
                 <div class="relative min-h-80 bg-slate-200 lg:min-h-0">
                     <iframe data-gmap-frame src="https://maps.google.com/maps?q={{ $start['lat'] }},{{ $start['lng'] }}&t=k&z=13&hl=id&output=embed" class="absolute inset-0 size-full border-0" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Google Maps" allowfullscreen></iframe>
                     <div class="absolute top-3 right-3 flex rounded-full bg-white p-1 text-xs font-semibold shadow-lg">
-                        <button type="button" data-gmap-type="k" class="rounded-full bg-brand-700 px-3 py-1 text-white">Satelit</button>
-                        <button type="button" data-gmap-type="m" class="rounded-full px-3 py-1 text-slate-600">Peta</button>
+                        <button type="button" data-gmap-type="k" class="min-h-10 rounded-full bg-brand-700 px-3 py-1 text-white">Satelit</button>
+                        <button type="button" data-gmap-type="m" class="min-h-10 rounded-full px-3 py-1 text-slate-600">Peta</button>
                     </div>
                     {{-- Kartu info tempat yang sedang dipilih --}}
                     <div class="absolute right-3 bottom-3 left-3 flex items-center justify-between gap-3 rounded-2xl bg-white/95 px-4 py-3 shadow-xl backdrop-blur sm:left-auto sm:w-96">

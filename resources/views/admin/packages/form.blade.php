@@ -147,7 +147,7 @@
                 @foreach ($destinations as $d)
                     @php($chosen = $selected[$d->id] ?? '')
                     <label data-filter-item="{{ Str::lower($d->name.' '.$d->kecamatan.' '.$d->category->name) }}" @class(['flex items-center gap-3 rounded-xl border p-2.5 text-sm', 'border-brand-400 bg-brand-50/60' => $chosen, 'border-slate-200' => ! $chosen])>
-                        <select name="days[{{ $d->id }}]" class="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-semibold">
+                        <select name="days[{{ $d->id }}]" class="min-h-10 rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-semibold sm:min-h-0">
                             <option value="">—</option>
                             @for ($day = 1; $day <= $maxDays; $day++)
                                 <option value="{{ $day }}" @selected((string) $chosen === (string) $day)>H{{ $day }}</option>

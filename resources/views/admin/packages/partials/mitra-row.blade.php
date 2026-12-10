@@ -18,7 +18,7 @@
     </div>
     <div>
         <label class="label">Hari ke</label>
-        <select name="partners[{{ $i }}][day]" data-day class="input">
+        <select name="partners[{{ $i }}][day]" data-day class="input min-h-11">
             @for ($d = 1; $d <= max(1, $package->duration_days); $d++)
                 <option value="{{ $d }}" @selected((int) ($row['day'] ?? 1) === $d)>H{{ $d }}</option>
             @endfor

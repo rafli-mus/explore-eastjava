@@ -11,10 +11,10 @@
         @endif
         <div class="absolute inset-x-4 bottom-4 flex flex-wrap gap-1.5">
             @foreach ($package->destinations->take(3) as $d)
-                <span class="rounded-full bg-black/35 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur">{{ Str::limit($d->name, 22) }}</span>
+                <span class="rounded-full bg-black/35 px-2.5 py-1 text-xs font-medium text-white backdrop-blur">{{ Str::limit($d->name, 22) }}</span>
             @endforeach
             @if ($package->destinations->count() > 3)
-                <span class="rounded-full bg-black/35 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur">+{{ $package->destinations->count() - 3 }}</span>
+                <span class="rounded-full bg-black/35 px-2.5 py-1 text-xs font-medium text-white backdrop-blur">+{{ $package->destinations->count() - 3 }}</span>
             @endif
         </div>
     </x-cover>
@@ -39,7 +39,7 @@
         </div>
         <div class="mt-auto flex items-end justify-between border-t border-dashed border-slate-200 pt-4">
             <div>
-                <p class="text-[11px] text-slate-400">{{ $package->isOpenTrip() ? 'Harga flat' : 'Mulai dari' }}</p>
+                <p class="text-xs text-slate-400">{{ $package->isOpenTrip() ? 'Harga flat' : 'Mulai dari' }}</p>
                 <p class="font-display text-2xl font-semibold text-brand-700">@rupiah($package->price)<span class="font-sans text-xs font-normal text-slate-400"> /orang</span></p>
             </div>
             <span class="grid size-10 place-items-center rounded-full bg-brand-50 text-brand-700 transition group-hover:bg-brand-600 group-hover:text-white">

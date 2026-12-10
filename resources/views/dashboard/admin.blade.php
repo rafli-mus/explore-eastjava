@@ -14,7 +14,7 @@
         </div>
     </div>
 
-    <div class="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div class="mt-6 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         @include('partials.stat', ['label' => 'Pendapatan bulan ini', 'value' => 'Rp '.number_format($stats['revenue_month'], 0, ',', '.'), 'hint' => 'vs bulan lalu', 'trend' => $stats['revenue_growth'], 'icon' => 'M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6', 'tone' => 'brand'])
         @include('partials.stat', ['label' => 'Trip terkonfirmasi ke depan', 'value' => $stats['upcoming'], 'hint' => 'pesanan', 'icon' => 'M8 3v4m8-4v4M4 9h16M5 5h14v15H5z', 'tone' => 'sky'])
         @include('partials.stat', ['label' => 'Menunggu verifikasi', 'value' => $stats['pending_payments'], 'hint' => 'bukti transfer', 'icon' => 'M3 7h18v10H3zM3 10h18', 'tone' => 'amber'])
@@ -67,7 +67,7 @@
                 @forelse ($departures as $order)
                     <li class="flex items-center gap-4 px-6 py-3">
                         <div class="w-12 shrink-0 rounded-xl bg-brand-50 py-1.5 text-center text-brand-800">
-                            <p class="text-[10px] font-bold uppercase">{{ $order->travel_date->translatedFormat('M') }}</p>
+                            <p class="text-[11px] font-bold uppercase">{{ $order->travel_date->translatedFormat('M') }}</p>
                             <p class="font-display text-lg leading-none font-semibold">{{ $order->travel_date->format('d') }}</p>
                         </div>
                         <div class="min-w-0 flex-1 text-sm">

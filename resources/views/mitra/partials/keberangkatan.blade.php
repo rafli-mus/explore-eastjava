@@ -16,12 +16,12 @@
     <ul class="divide-y divide-slate-100">
         @foreach ($grup['tasks'] as $task)
             <li class="flex flex-wrap items-center gap-3 p-4 sm:px-5">
-                <div class="min-w-0 flex-1">
+                <div class="min-w-0 basis-full sm:basis-0 sm:flex-1">
                     <p class="font-semibold text-slate-900">{{ $task->contact_name }} <span class="font-normal text-slate-500">· {{ $task->pax }} orang</span></p>
                     <p class="text-sm text-slate-500">{{ $task->order->code }} · <a href="tel:{{ $task->contact_phone }}" class="text-brand-700">{{ $task->contact_phone }}</a>@if ($task->location) · {{ $task->location }}@endif</p>
                 </div>
                 <x-status-badge :status="$task->status" :label="$task->statusLabel()" />
-                <a href="{{ route('mitra.tasks.show', $task) }}" class="btn {{ $task->status === 'baru' ? 'btn-primary' : 'btn-secondary' }} btn-sm min-h-11 sm:min-h-0">{{ $task->status === 'baru' ? 'Tanggapi' : 'Detail' }}</a>
+                <a href="{{ route('mitra.tasks.show', $task) }}" class="btn {{ $task->status === 'baru' ? 'btn-primary' : 'btn-secondary' }} btn-sm ml-auto min-h-11 sm:ml-0 sm:min-h-0">{{ $task->status === 'baru' ? 'Tanggapi' : 'Detail' }}</a>
             </li>
         @endforeach
     </ul>

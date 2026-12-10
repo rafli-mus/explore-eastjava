@@ -33,7 +33,7 @@
                                 <div>
                                     <a href="{{ route('destinasi.show', $d) }}" target="_blank" class="font-semibold text-slate-900 hover:text-brand-700">{{ $d->name }}</a>
                                     <div class="mt-0.5 flex gap-1">
-                                        @if ($d->is_hidden_gem) <span class="chip bg-amber-50 py-0 text-[10px] text-amber-700">Hidden gem</span> @endif
+                                        @if ($d->is_hidden_gem) <span class="chip bg-amber-50 py-0 text-xs text-amber-700">Hidden gem</span> @endif
                                         
                                     </div>
                                 </div>

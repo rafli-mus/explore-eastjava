@@ -124,7 +124,7 @@
         @apply mb-1.5 block text-sm font-medium text-slate-700;
     }
     .input {
-        @apply block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-xs transition placeholder:text-slate-400 hover:border-slate-400 focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15 focus:outline-none;
+        @apply block min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm sm:min-h-10 text-slate-900 shadow-xs transition placeholder:text-slate-400 hover:border-slate-400 focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15 focus:outline-none;
     }
     .input-error {
         @apply border-rose-400 focus:border-rose-500 focus:ring-rose-500/15;
@@ -133,7 +133,7 @@
         @apply mt-1.5 text-sm text-rose-600;
     }
     .btn {
-        @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold whitespace-nowrap transition duration-200 focus:ring-4 focus:outline-none active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
+        @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm sm:min-h-10 font-semibold whitespace-nowrap transition duration-200 focus:ring-4 focus:outline-none active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
     }
     .btn-primary {
         @apply bg-brand-600 text-white shadow-sm shadow-brand-900/20 hover:bg-brand-700 focus:ring-brand-500/30;
@@ -154,7 +154,7 @@
         @apply bg-rose-600 text-white hover:bg-rose-700 focus:ring-rose-500/30;
     }
     .btn-sm {
-        @apply rounded-lg px-3 py-1.5 text-xs;
+        @apply min-h-11 rounded-lg px-3 py-1.5 text-xs sm:min-h-0; /* HP: target sentuh 44px */
     }
     .btn-lg {
         @apply px-6 py-3.5 text-base;
@@ -163,13 +163,13 @@
         @apply min-w-full divide-y divide-slate-200 text-sm;
     }
     .table-base th {
-        @apply bg-slate-50/80 px-4 py-3 text-left text-[11px] font-bold tracking-wider text-slate-500 uppercase;
+        @apply bg-slate-50/80 px-4 py-3 text-left text-xs font-bold tracking-wider text-slate-500 uppercase;
     }
     .table-base td {
         @apply px-4 py-3.5 align-middle text-slate-700;
     }
     .nav-group {
-        @apply mt-6 mb-2 px-3 text-[10px] font-bold tracking-[0.2em] text-brand-100/40 uppercase;
+        @apply mt-6 mb-2 px-3 text-[11px] font-bold tracking-[0.2em] text-brand-100/40 uppercase;
     }
     .nav-link {
         @apply relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-brand-100/75 transition hover:bg-white/[0.07] hover:text-white;
@@ -179,6 +179,10 @@
     }
     .chip {
         @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold;
+    }
+    /* Chip yang bisa diklik (filter): cukup besar untuk jari di HP. */
+    a.chip, button.chip {
+        @apply min-h-10 px-3.5 sm:min-h-0;
     }
     .stars {
         @apply inline-flex items-center gap-0.5 text-amber-400;

@@ -16,7 +16,7 @@
         <a href="{{ route('mitra.tasks.index', ['status' => 'baru']) }}" class="btn btn-sun mt-5 rounded-full">Lihat tugas baru</a>
     </div>
 
-    <div class="mt-6 grid gap-4 sm:grid-cols-3">
+    <div class="mt-6 grid grid-cols-3 gap-3 sm:gap-4">
         @include('partials.stat', ['label' => 'Tugas baru', 'value' => $jumlahBaru, 'icon' => 'M12 8v5m0 3h.01M10.3 3.9 2.6 17a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z', 'tone' => 'amber'])
         @include('partials.stat', ['label' => 'Keberangkatan hari ini', 'value' => $hariIni->count(), 'icon' => 'M12 6v6l4 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z', 'tone' => 'sky'])
         @include('partials.stat', ['label' => 'Selesai bulan ini', 'value' => $selesaiBulanIni, 'icon' => 'm5 13 4 4L19 7', 'tone' => 'brand'])

@@ -42,7 +42,7 @@
                 </label>
                 <label class="rounded-2xl px-4 py-2.5 hover:bg-slate-50">
                     <span class="block text-[11px] font-bold tracking-wider text-slate-400 uppercase">Durasi</span>
-                    <select name="durasi" class="w-full bg-transparent text-sm font-semibold focus:outline-none">
+                    <select name="durasi" class="min-h-10 w-full bg-transparent text-sm font-semibold focus:outline-none">
                         <option value="">Semua durasi</option>
                         <option value="1">1 hari</option>
                         <option value="2">2 hari 1 malam</option>
@@ -52,7 +52,7 @@
                 </label>
                 <label class="rounded-2xl px-4 py-2.5 hover:bg-slate-50">
                     <span class="block text-[11px] font-bold tracking-wider text-slate-400 uppercase">Budget / orang</span>
-                    <select name="budget" class="w-full bg-transparent text-sm font-semibold focus:outline-none">
+                    <select name="budget" class="min-h-10 w-full bg-transparent text-sm font-semibold focus:outline-none">
                         <option value="">Bebas</option>
                         <option value="500000">≤ Rp500 rb</option>
                         <option value="1500000">≤ Rp1,5 jt</option>
@@ -69,7 +69,7 @@
                 <div class="mt-8 flex items-center gap-3 text-sm text-white/70">
                     <span class="flex gap-1.5">
                         @foreach ($slides as $slide)
-                            <button type="button" data-slide-dot="{{ $loop->index }}" aria-label="{{ $slide->name }}" @class(['h-1.5 rounded-full transition-all', 'w-8 bg-sun' => $loop->first, 'w-3 bg-white/40' => ! $loop->first])></button>
+                            <button type="button" data-slide-dot="{{ $loop->index }}" aria-label="{{ $slide->name }}" @class(['h-10 rounded-full bg-clip-content py-[17px] transition-all', 'w-8 bg-sun' => $loop->first, 'w-3 bg-white/40' => ! $loop->first])></button>
                         @endforeach
                     </span>
                     <span data-slide-name>{{ $slides->first()->name }}</span>
@@ -122,7 +122,7 @@
                             <x-foto :src="$photo['src']" :alt="$photo['name']" sizes="(min-width: 1024px) 50vw, 100vw" class="absolute inset-0 size-full object-cover transition duration-700 group-hover:scale-110" />
                             <span class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/0 to-transparent"></span>
                             <span class="absolute inset-x-4 bottom-3">
-                                <span class="block text-[10px] font-semibold tracking-widest text-white/60 uppercase">{{ $photo['place'] }}</span>
+                                <span class="block text-[11px] font-semibold tracking-widest text-white/60 uppercase">{{ $photo['place'] }}</span>
                                 <span @class(['block font-display leading-tight font-bold', 'text-2xl' => $loop->first, 'text-sm' => ! $loop->first])>{{ $photo['name'] }}</span>
                             </span>
                         </a>
@@ -253,10 +253,10 @@
                 {{-- Daftar destinasi + filter kategori --}}
                 <div class="flex flex-col border-b border-slate-200 bg-slate-50 lg:border-r lg:border-b-0">
                     <div class="flex flex-wrap gap-1.5 border-b border-slate-200 p-3">
-                        <button type="button" data-gmap-filter="" class="rounded-full bg-brand-700 px-3 py-1.5 text-xs font-semibold text-white">Semua</button>
+                        <button type="button" data-gmap-filter="" class="min-h-10 rounded-full bg-brand-700 px-3 py-1.5 text-xs font-semibold text-white">Semua</button>
                         @foreach ($categoryColors as $name => $color)
                             @continue(! $mapPoints->contains('category', $name))
-                            <button type="button" data-gmap-filter="{{ $name }}" class="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 hover:border-slate-300">
+                            <button type="button" data-gmap-filter="{{ $name }}" class="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 hover:border-slate-300">
                                 <span class="size-2 rounded-full" style="background: {{ $color }}"></span>{{ $name }}
                             </button>
                         @endforeach
@@ -282,8 +282,8 @@
                 <div class="relative min-h-[420px] bg-slate-200 lg:min-h-[600px]">
                     <iframe data-gmap-frame src="https://maps.google.com/maps?q={{ $start['lat'] }},{{ $start['lng'] }}&t=k&z=13&hl=id&output=embed" class="absolute inset-0 size-full border-0" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Google Maps" allowfullscreen></iframe>
                     <div class="absolute top-3 right-3 flex rounded-full bg-white p-1 text-xs font-semibold shadow-lg">
-                        <button type="button" data-gmap-type="k" class="rounded-full bg-brand-700 px-3 py-1.5 text-white">Satelit</button>
-                        <button type="button" data-gmap-type="m" class="rounded-full px-3 py-1.5 text-slate-600">Peta</button>
+                        <button type="button" data-gmap-type="k" class="min-h-10 rounded-full bg-brand-700 px-3 py-1.5 text-white">Satelit</button>
+                        <button type="button" data-gmap-type="m" class="min-h-10 rounded-full px-3 py-1.5 text-slate-600">Peta</button>
                     </div>
                     <div class="absolute right-3 bottom-6 left-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white/95 p-4 shadow-xl backdrop-blur sm:right-auto sm:max-w-md">
                         <div class="min-w-0">
@@ -304,7 +304,7 @@
                     <p class="flex items-center gap-2 text-xs font-bold tracking-[0.2em] text-sun uppercase">
                         <span class="size-2 animate-pulse-dot rounded-full bg-emerald-400"></span>Cuaca saat ini
                     </p>
-                    <p class="text-[11px] text-white/50">Sumber: Open-Meteo.com · real-time</p>
+                    <p class="text-xs text-white/50">Sumber: Open-Meteo.com · real-time</p>
                 </div>
                 <ul class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                     @foreach ($weatherSpots as $i => [$name])
@@ -359,7 +359,7 @@
                 <a href="{{ $url }}" class="reveal group relative flex min-h-72 flex-col justify-end overflow-hidden rounded-3xl bg-brand-900 p-6 text-white lg:min-h-0 shadow-lg transition hover:-translate-y-1 hover:shadow-2xl {{ $span }}" style="--delay: {{ $i * 80 }}ms">
                     <x-foto :src="$scenes[$key]['url']" :alt="$place" sizes="(min-width: 1024px) 33vw, 100vw" class="absolute inset-0 size-full object-cover transition duration-700 group-hover:scale-110" />
                     <span class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-black/5"></span>
-                    <span class="absolute top-5 left-5 rounded-full bg-black/40 px-3 py-1 text-[11px] text-white/80 backdrop-blur inline-flex items-center gap-1">@include('partials.icon', ['name' => 'pin', 'class' => 'size-3'])&nbsp;{{ $place }}</span>
+                    <span class="absolute top-5 left-5 rounded-full bg-black/40 px-3 py-1 text-xs text-white/80 backdrop-blur inline-flex items-center gap-1">@include('partials.icon', ['name' => 'pin', 'class' => 'size-3'])&nbsp;{{ $place }}</span>
                     <span class="absolute top-5 right-5 grid size-10 place-items-center rounded-full bg-white/20 backdrop-blur transition group-hover:-rotate-45 group-hover:bg-sun group-hover:text-brand-950">
                         <svg class="size-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" d="M5 12h14m-6-6 6 6-6 6"/></svg>
                     </span>
@@ -370,7 +370,7 @@
                         <p @class(['mt-3 font-display font-bold leading-tight', 'text-4xl md:text-5xl' => $i === 0, 'text-2xl' => $i > 0])>{{ $title }}</p>
                         <p class="mt-1.5 max-w-md text-sm text-white/80">{{ $text }}</p>
                         @if ($scenes[$key]['credit'])
-                            <p class="mt-3 truncate text-[10px] text-white/45" title="{{ $scenes[$key]['credit'] }}">{{ $scenes[$key]['credit'] }}</p>
+                            <p class="mt-3 truncate text-xs text-white/45" title="{{ $scenes[$key]['credit'] }}">{{ $scenes[$key]['credit'] }}</p>
                         @endif
                     </div>
                 </a>
@@ -405,7 +405,7 @@
                         </div>
                     @endforeach
                 </div>
-                <p class="mt-8 text-[10px] text-white/45">{{ $scenes['cara-pesan']['credit'] }}</p>
+                <p class="mt-8 text-xs text-white/45">{{ $scenes['cara-pesan']['credit'] }}</p>
             </div>
         </div>
     </section>
@@ -416,7 +416,7 @@
             <div class="relative h-[460px] overflow-hidden rounded-[2rem] shadow-2xl">
                 <x-foto :src="$scenes['kenapa-kami']['url']" alt="Pendaki di kawasan Bromo" sizes="(min-width: 1024px) 50vw, 100vw" class="absolute inset-0 size-full object-cover" />
                 <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></div>
-                <p class="absolute bottom-4 left-5 text-[10px] text-white/60">Pendaki di kawasan Bromo · {{ $scenes['kenapa-kami']['credit'] }}</p>
+                <p class="absolute bottom-4 left-5 text-xs text-white/60">Pendaki di kawasan Bromo · {{ $scenes['kenapa-kami']['credit'] }}</p>
             </div>
             {{-- Kartu angka melayang di atas foto (angka dari konfigurasi & data, bukan klaim) --}}
             <div class="absolute -right-3 -bottom-8 grid w-64 grid-cols-2 gap-2 rounded-3xl bg-white p-3 shadow-2xl md:-right-8">
@@ -428,7 +428,7 @@
                 ] as $i => [$value, $label])
                     <div @class(['rounded-2xl p-3 text-center', 'bg-sun text-brand-950' => $i === 0, 'bg-brand-50 text-brand-900' => $i > 0])>
                         <p class="font-display text-2xl font-bold">{{ $value }}</p>
-                        <p class="text-[11px] opacity-70">{{ $label }}</p>
+                        <p class="text-xs opacity-70">{{ $label }}</p>
                     </div>
                 @endforeach
             </div>
@@ -479,7 +479,7 @@
                     'bg-slate-100 text-slate-500' => $level === 1,
                 ])>
                     <p class="text-sm font-bold">{{ $month }}</p>
-                    <p class="text-[10px] opacity-80">{{ [1 => 'Hujan', 2 => 'Cukup', 3 => 'Terbaik'][$level] }}</p>
+                    <p class="text-xs opacity-80">{{ [1 => 'Hujan', 2 => 'Cukup', 3 => 'Terbaik'][$level] }}</p>
                 </div>
             @endforeach
         </div>
@@ -489,7 +489,7 @@
             <div class="reveal relative flex min-h-[460px] flex-col justify-end overflow-hidden rounded-3xl bg-brand-900 p-6 text-white shadow-lg md:p-8">
                 <x-foto :src="$scenes['musim']['url']" alt="Kawah Ijen" sizes="(min-width: 1024px) 50vw, 100vw" class="absolute inset-0 size-full object-cover" />
                 <span class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-black/5"></span>
-                <span class="absolute top-5 left-5 rounded-full bg-black/40 px-3 py-1 text-[11px] text-white/80 backdrop-blur inline-flex items-center gap-1">@include('partials.icon', ['name' => 'pin', 'class' => 'size-3'])&nbsp;Kawah Ijen, Banyuwangi–Bondowoso</span>
+                <span class="absolute top-5 left-5 rounded-full bg-black/40 px-3 py-1 text-xs text-white/80 backdrop-blur inline-flex items-center gap-1">@include('partials.icon', ['name' => 'pin', 'class' => 'size-3'])&nbsp;Kawah Ijen, Banyuwangi–Bondowoso</span>
                 <div class="relative">
                     <p class="font-display text-3xl font-bold leading-tight">Kemarau, Mei – Oktober</p>
                     <p class="mt-2 max-w-lg text-sm text-white/80">Paling aman untuk sunrise Bromo, pendakian Ijen & Semeru, dan snorkeling. Musim hujan tetap bisa, savana dan bukit justru menghijau.</p>
@@ -507,7 +507,7 @@
                         @endforeach
                     </ul>
                     @if ($scenes['musim']['credit'])
-                        <p class="mt-4 truncate text-[10px] text-white/45">{{ $scenes['musim']['credit'] }}</p>
+                        <p class="mt-4 truncate text-xs text-white/45">{{ $scenes['musim']['credit'] }}</p>
                     @endif
                 </div>
             </div>
@@ -521,7 +521,7 @@
                     <p class="section-eyebrow">Trip finder</p>
                     <h2 class="font-display text-2xl font-bold tracking-tight md:text-3xl">Temukan trip yang pas</h2>
                 </div>
-                <button type="reset" class="mt-1 shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold text-slate-400 transition hover:bg-slate-100 hover:text-slate-700">Atur ulang</button>
+                <button type="reset" class="mt-1 min-h-10 shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold text-slate-400 transition hover:bg-slate-100 hover:text-slate-700">Atur ulang</button>
             </div>
 
             {{-- 1. Suasana: petak ikon --}}
@@ -565,7 +565,7 @@
                             <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-white text-brand-700 shadow-sm">@include('partials.icon', ['name' => $icon, 'class' => 'size-5'])</span>
                             <span>
                                 <span class="block text-sm font-bold text-slate-800">{{ $title }}</span>
-                                <span class="block text-[11px] text-slate-500">{{ $text }}</span>
+                                <span class="block text-xs text-slate-500">{{ $text }}</span>
                                 <span class="block text-xs font-semibold text-brand-700">mulai @rupiah($startPrices[$value])</span>
                             </span>
                         </span>
@@ -578,7 +578,7 @@
                 <div class="flex items-center justify-between gap-4 rounded-2xl bg-brand-950 p-3 pl-5 text-white">
                     <div>
                         <p class="text-sm"><strong class="font-display text-2xl" data-finder-count>{{ $finderData->count() }}</strong> paket cocok</p>
-                        <p class="text-[11px] text-white/60" data-finder-note>Mulai @rupiah($finderData->min('p'))</p>
+                        <p class="text-xs text-white/60" data-finder-note>Mulai @rupiah($finderData->min('p'))</p>
                     </div>
                     <button class="btn shrink-0 rounded-xl bg-sun px-5 py-3 font-bold text-brand-950 hover:brightness-105" data-finder-submit>
                         Lihat paket

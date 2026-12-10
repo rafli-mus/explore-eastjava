@@ -22,7 +22,7 @@
             <tbody class="divide-y divide-slate-100">
                 @forelse ($packages as $p)
                     <tr>
-                        <td><a href="{{ route('paket.show', $p) }}" target="_blank" class="font-semibold text-slate-900 hover:text-brand-700">{{ $p->name }}</a> @if ($p->is_featured)<span class="chip bg-amber-50 py-0 text-[10px] text-amber-700">Favorit</span>@endif</td>
+                        <td><a href="{{ route('paket.show', $p) }}" target="_blank" class="font-semibold text-slate-900 hover:text-brand-700">{{ $p->name }}</a> @if ($p->is_featured)<span class="chip bg-amber-50 py-0 text-xs text-amber-700">Favorit</span>@endif</td>
                         <td class="whitespace-nowrap">{{ $p->duration_days }}H{{ $p->duration_nights }}M</td>
                         <td class="text-xs">{{ $p->accommodation?->name ?? '-' }}</td>
                         <td>{{ $p->destinations_count }}</td>

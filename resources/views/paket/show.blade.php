@@ -91,7 +91,7 @@
                     <h3 class="font-display text-xl font-semibold text-slate-900">Sudah termasuk</h3>
                     <ul class="mt-4 space-y-2.5 text-sm text-slate-600">
                         @foreach ($package->includeList() as $item)
-                            <li class="flex gap-2.5"><span class="grid size-5 shrink-0 place-items-center rounded-full bg-brand-100 text-[10px] font-bold text-brand-700">✓</span>{{ $item }}</li>
+                            <li class="flex gap-2.5"><span class="grid size-5 shrink-0 place-items-center rounded-full bg-brand-100 text-xs font-bold text-brand-700">✓</span>{{ $item }}</li>
                         @endforeach
                     </ul>
                 </div>
@@ -99,7 +99,7 @@
                     <h3 class="font-display text-xl font-semibold text-slate-900">Belum termasuk</h3>
                     <ul class="mt-4 space-y-2.5 text-sm text-slate-600">
                         @forelse ($package->excludeList() as $item)
-                            <li class="flex gap-2.5"><span class="grid size-5 shrink-0 place-items-center rounded-full bg-rose-100 text-[10px] font-bold text-rose-600">✕</span>{{ $item }}</li>
+                            <li class="flex gap-2.5"><span class="grid size-5 shrink-0 place-items-center rounded-full bg-rose-100 text-xs font-bold text-rose-600">✕</span>{{ $item }}</li>
                         @empty
                             <li class="text-slate-400">-</li>
                         @endforelse
@@ -166,7 +166,7 @@
                                 <p class="font-semibold text-slate-900">{{ $addon->name }}</p>
                                 <p class="mt-0.5 text-xs text-slate-500">{{ $addon->description }}</p>
                             </div>
-                            <p class="shrink-0 text-right text-sm font-semibold text-brand-700">@rupiah($addon->price)<span class="block text-[11px] font-normal text-slate-400">/{{ $addon->unit }}</span></p>
+                            <p class="shrink-0 text-right text-sm font-semibold text-brand-700">@rupiah($addon->price)<span class="block text-xs font-normal text-slate-400">/{{ $addon->unit }}</span></p>
                         </div>
                     @endforeach
                 </div>

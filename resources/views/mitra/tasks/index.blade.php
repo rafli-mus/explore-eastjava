@@ -4,9 +4,9 @@
 
 @section('content')
     <div class="flex flex-wrap gap-2">
-        <a href="{{ route('mitra.tasks.index') }}" class="chip min-h-9 {{ ! $status ? 'bg-brand-700 text-white' : 'bg-white text-slate-700 ring-1 ring-slate-200' }}">Semua</a>
+        <a href="{{ route('mitra.tasks.index') }}" class="chip {{ ! $status ? 'bg-brand-700 text-white' : 'bg-white text-slate-700 ring-1 ring-slate-200' }}">Semua</a>
         @foreach (\App\Models\PartnerTask::STATUSES as $key => $label)
-            <a href="{{ route('mitra.tasks.index', ['status' => $key]) }}" class="chip min-h-9 {{ $status === $key ? 'bg-brand-700 text-white' : 'bg-white text-slate-700 ring-1 ring-slate-200' }}">{{ $label }}</a>
+            <a href="{{ route('mitra.tasks.index', ['status' => $key]) }}" class="chip {{ $status === $key ? 'bg-brand-700 text-white' : 'bg-white text-slate-700 ring-1 ring-slate-200' }}">{{ $label }}</a>
         @endforeach
     </div>
 

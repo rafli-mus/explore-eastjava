@@ -25,12 +25,12 @@
                     <a href="{{ route('destinasi.show', $d) }}">
                         <x-foto :src="$photo['src']" :alt="$d->name" sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" class="w-full transition duration-700 group-hover:scale-105" />
                         <span class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent opacity-0 transition group-hover:opacity-100"></span>
-                        <span class="absolute top-3 left-3 rounded-full bg-white/90 px-2.5 py-0.5 text-[11px] font-semibold text-brand-800">{{ $d->kabupaten }}</span>
+                        <span class="absolute top-3 left-3 rounded-full bg-white/90 px-2.5 py-0.5 text-xs font-semibold text-brand-800">{{ $d->kabupaten }}</span>
                         <figcaption class="absolute inset-x-0 bottom-0 translate-y-2 p-5 text-white opacity-0 transition group-hover:translate-y-0 group-hover:opacity-100">
                             <p class="font-display text-lg font-semibold">{{ $d->name }}</p>
                             <p class="text-xs text-white/75">{{ $d->category->name }} · Kec. {{ $d->kecamatan }}</p>
                             @if ($photo['credit'])
-                                <p class="mt-1 text-[10px] text-white/55">Foto: {{ $photo['credit'] }}</p>
+                                <p class="mt-1 text-xs text-white/55">Foto: {{ $photo['credit'] }}</p>
                             @endif
                         </figcaption>
                     </a>

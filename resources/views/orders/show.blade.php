@@ -98,6 +98,8 @@
             {{-- Tugas mitra (admin) / Tim perjalanan (client) --}}
             @if ($isAdmin)
                 @include('orders.partials.tugas-mitra-admin')
+            @else
+                @include('orders.partials.tim-perjalanan')
             @endif
 
             {{-- Ulasan --}}

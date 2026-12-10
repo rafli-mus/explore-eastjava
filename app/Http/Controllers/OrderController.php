@@ -136,7 +136,7 @@ class OrderController extends Controller
         $this->authorize('view', $order);
 
         $order->load(['package.destinations', 'package.accommodation', 'user', 'addons',
-            'payments' => fn ($q) => $q->where('status', 'verified')]);
+            'payments' => fn ($q) => $q->where('status', 'verified'), 'partnerTasks.partner.accommodation']);
 
         return view('orders.invoice', compact('order'));
     }

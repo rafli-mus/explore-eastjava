@@ -76,6 +76,20 @@ class Order extends Model
         return $this->hasMany(PartnerTask::class);
     }
 
+    /**
+     * Tim perjalanan untuk ditampilkan ke client: satu tugas terbaru per peran
+     * (kendaraan, guide, penginapan), mengabaikan yang ditolak / dibatalkan.
+     */
+    public function partnerTeam(): \Illuminate\Support\Collection
+    {
+        return $this->partnerTasks
+            ->whereNotIn('status', [PartnerTask::STATUS_DITOLAK, PartnerTask::STATUS_DIBATALKAN])
+            ->sortByDesc('id')
+            ->unique('role')
+            ->sortBy(fn ($t) => array_search($t->role, array_keys(Partner::TYPES), true))
+            ->values();
+    }
+
     public function review(): HasOne
     {
         return $this->hasOne(Review::class);

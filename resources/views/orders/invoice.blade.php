@@ -62,6 +62,22 @@
                     <tr class="font-semibold text-rose-600"><td colspan="3" class="py-1 text-right">Sisa</td><td class="text-right">@rupiah(max(0, $order->total_price - $paid))</td></tr>
                 </tfoot>
             </table>
+
+            {{-- Tim perjalanan (mitra yang sudah konfirmasi). --}}
+            @php($tim = $order->partnerTeam()->whereIn('status', ['diterima', 'selesai']))
+            @if ($tim->isNotEmpty())
+                <h2 class="mt-6 text-xs font-semibold tracking-wide text-slate-400 uppercase">Tim perjalanan</h2>
+                <ul class="mt-2 space-y-1 text-sm">
+                    @foreach ($tim as $task)
+                        <li>
+                            <span class="font-semibold">{{ \App\Models\Partner::TYPES[$task->role] ?? $task->role }}:</span>
+                            {{ $task->role === 'penginapan' ? ($task->partner->accommodation?->name ?? $task->partner->name) : $task->partner->name }}
+                            · {{ $task->starts_at->translatedFormat('j M Y H.i') }}@if ($task->partner_note) · {{ $task->partner_note }}@endif
+                            · {{ $task->partner->phone }}
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
         </div>
 
         <div class="m-8 rounded-2xl border border-dashed border-slate-300 p-4 text-xs text-slate-500">
